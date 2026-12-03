@@ -1,0 +1,28 @@
+# Quijote · Línea 1605
+
+Novela visual sobre *Don Quijote de la Mancha*, inspirada en el género de las novelas visuales "científicas" (medidor de líneas temporales, encrucijadas, finales alternativos), pero con su propio planteamiento y fiel al texto de Cervantes.
+
+## Cómo jugar
+Abre `web/index.html` en el navegador (doble clic). No necesita instalar nada.
+
+- **Avanzar:** clic, Espacio o Intro.
+- **Las tres voces:** en cada encrucijada hablan la voz del **Caballero**, la de la **Razón** y la de **Sancho**. Solo una cuenta lo que de verdad pasó en la novela. Teclas 1-2-3.
+- **El Fiel de Cide Hamete:** el medidor de arriba. **1.605000** (año de la primera parte) = historia verdadera. **1.614000** (año del Quijote falso de Avellaneda) = historia apócrifa.
+- Si eliges mal, lees la versión "apócrifa" y el manuscrito vuelve a la encrucijada (la opción queda tachada). Algunas elecciones llevan a un **final alternativo**.
+- Teclas: A automático · S saltar (o mantener Ctrl) · L historial · C cuaderno · H ocultar el texto · F pantalla completa · Esc menú.
+
+## Contenido
+- Prólogo + 13 capítulos, de la primera salida (I, 1) a la muerte de Alonso Quijano (II, 74).
+- **7 finales**: 1 verdadero y 6 apócrifos (entre ellos el de Avellaneda: la Casa del Nuncio).
+- **Cuaderno del segundo autor**: 54 notas que explican palabras y nombres de la época.
+- Las frases marcadas con ❦ son **texto literal de Cervantes**, con su parte y capítulo. El resto resume o adapta la novela; las ramas falsas están avisadas como apócrifas.
+- El progreso, los finales y 6 huecos de partida se guardan en el navegador.
+
+## Estructura del código
+- `web/index.html` → la página.
+- `web/css/estilos.css` → aspecto visual.
+- `web/js/datos.js` → personajes, voces, cuaderno, finales y hitos.
+- `web/js/guion.js` → **el guion completo** (para corregir o añadir texto, se toca solo este archivo).
+- `web/js/fondos.js` → fondos dibujados por código.
+- `web/js/motor.js` → el motor que lo hace funcionar.
+- `web/assets/` → sprites copiados de `proyectos/Proyecto DQ/Sprites/` (versiones pequeñas `_1x`). Don Quijote a caballo y Sancho con el rucio salen de los archivos de Piskel.

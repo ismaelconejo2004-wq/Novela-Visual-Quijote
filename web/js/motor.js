@@ -1,0 +1,621 @@
+// Motor de la novela visual: lee el GUION paso a paso y lo muestra en pantalla.
+'use strict';
+
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, clase, html) => { const e = document.createElement(tag); if (clase) e.className = clase; if (html != null) e.innerHTML = html; return e; };
+  const CLAVE = 'quijote-linea-1605';
+  const LINEA = 1.605;
+  const POS = { izq: 25, centro: 50, der: 75 };
+
+  // ───────── Progreso guardado en el navegador ─────────
+  const G = (() => {
+    const base = { finales: {}, glosario: {}, caps: { 0: true }, leidos: {}, hitos: {}, partidas: {}, ajustes: { vel: 26, auto: 1, soloLeido: true, sonido: true } };
+    try {
+      const g = JSON.parse(localStorage.getItem(CLAVE) || '{}');
+      return { ...base, ...g, ajustes: { ...base.ajustes, ...(g.ajustes || {}) } };
+    } catch { return base; }
+  })();
+  let guardadoPendiente = null;
+  const guardarGlobal = (ya) => {
+    clearTimeout(guardadoPendiente);
+    const f = () => { try { localStorage.setItem(CLAVE, JSON.stringify(G)); } catch { /* sin espacio */ } };
+    if (ya) f(); else guardadoPendiente = setTimeout(f, 400);
+  };
+
+  // Etiquetas del guion → posición
+  const ETQ = {};
+  GUION.forEach((cap, c) => cap.pasos.forEach((p, i) => { if (p.t === 'et') ETQ[p.id] = { c, i }; }));
+
+  // ───────── Estado de la partida ─────────
+  let S = null;
+  let historial = [];
+  let escribiendo = null, esperando = false, bloqueo = false;
+  let auto = false, saltar = false, saltarTecla = false, timerAuto = null;
+  let textoActual = '', ocultaUI = false;
+
+  const nuevaS = (c) => ({ c, i: 0, actual: 0, div: c === 0 ? null : LINEA, cic: 0, escena: { fondo: 'negro', actores: {}, obj: null, congelado: false }, tach: {}, cruce: null });
+
+  // ───────── Sonido (sintetizado, muy suave) ─────────
+  let audio = null;
+  function sonar(tipo) {
+    if (!G.ajustes.sonido) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+      o.connect(g); g.connect(audio.destination);
+      const conf = { elegir: ['triangle', 660, 880, 0.08, 0.25], tinta: ['sawtooth', 120, 40, 0.06, 0.7], fiel: ['square', 1400, 1400, 0.02, 0.05], pagina: ['triangle', 420, 300, 0.05, 0.18], fin: ['sine', 330, 220, 0.09, 1.4] }[tipo];
+      if (!conf) return;
+      const [forma, f1, f2, vol, dur] = conf;
+      o.type = forma; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.start(t); o.stop(t + dur);
+    } catch { /* sin audio */ }
+  }
+
+  // ───────── Escalado del escenario ─────────
+  function ajustarTamano() {
+    const k = Math.min(innerWidth / 1600, innerHeight / 900);
+    document.documentElement.style.setProperty('--k', k);
+  }
+  addEventListener('resize', ajustarTamano);
+
+  // ───────── Fondo, actores, objeto ─────────
+  let capaFondo = 0;
+  function pintarFondo(fundido) {
+    const capas = document.querySelectorAll('.fondo-capa');
+    const nueva = capas[1 - capaFondo], vieja = capas[capaFondo];
+    nueva.innerHTML = FONDOS(S.escena.fondo);
+    if (fundido) { nueva.classList.add('visible'); vieja.classList.remove('visible'); capaFondo = 1 - capaFondo; }
+    else { nueva.classList.add('visible', 'sin-transicion'); vieja.classList.remove('visible'); capaFondo = 1 - capaFondo; requestAnimationFrame(() => nueva.classList.remove('sin-transicion')); }
+  }
+  function pintarActores() {
+    const cont = $('#actores');
+    const actuales = S.escena.actores;
+    cont.querySelectorAll('.actor').forEach((img) => {
+      if (!(img.dataset.id in actuales)) { img.classList.add('saliendo'); setTimeout(() => img.remove(), 400); img.dataset.id = '__fuera'; }
+    });
+    for (const [pid, pos] of Object.entries(actuales)) {
+      const P = PERSONAJES[pid]; if (!P || !P.sprite) continue;
+      let img = cont.querySelector(`.actor[data-id="${pid}"]`);
+      if (!img) {
+        img = el('img', 'actor entrando'); img.dataset.id = pid; img.alt = P.nombre;
+        img.src = `assets/personajes/${P.sprite}.png`;
+        cont.appendChild(img);
+        requestAnimationFrame(() => requestAnimationFrame(() => img.classList.remove('entrando')));
+      }
+      const girar = (pos === 'der' && P.mira === 'der') || (pos === 'izq' && P.mira === 'izq');
+      img.style.left = POS[pos] + '%';
+      img.style.height = (P.alto || 66) + '%';
+      img.style.setProperty('--giro', girar ? -1 : 1);
+    }
+  }
+  function marcarHablante(pid) {
+    document.querySelectorAll('#actores .actor').forEach((img) => img.classList.toggle('callado', !!pid && img.dataset.id !== pid && pid in S.escena.actores));
+  }
+  function pintarObjeto() {
+    const o = $('#objeto');
+    if (S.escena.obj) { o.innerHTML = `<img src="assets/objetos/${S.escena.obj}.png" alt="">`; o.classList.add('visible'); }
+    else o.classList.remove('visible');
+  }
+  function pintarEscena() {
+    pintarFondo(false);
+    $('#actores').innerHTML = '';
+    pintarActores(); pintarObjeto();
+    document.body.classList.toggle('congelado', !!S.escena.congelado);
+    ponerFiel(S.div, false);
+  }
+
+  // ───────── El Fiel de Cide Hamete (medidor) ─────────
+  let timerFiel = null;
+  function textoFiel(v) { return v == null ? '-.------' : v.toFixed(6); }
+  function ponerFiel(v, animar = true) {
+    S && (S.div = v);
+    const caja = $('#fiel-digitos');
+    const final = textoFiel(v);
+    $('#fiel').classList.toggle('apocrifo', v != null && v >= 1.609);
+    $('#fiel').classList.toggle('vacio', v === 0);
+    clearInterval(timerFiel);
+    const pintar = (txt) => { caja.innerHTML = [...txt].map((ch) => ch === '.' ? '<span class="punto">.</span>' : `<span class="cifra">${ch}</span>`).join(''); };
+    if (!animar) { pintar(final); return; }
+    let n = 0;
+    timerFiel = setInterval(() => {
+      n++;
+      if (n > 14) { clearInterval(timerFiel); pintar(final); return; }
+      pintar([...final].map((ch, i) => ch === '.' || i < n / 2.2 ? ch : '0123456789'[(Math.random() * 10) | 0]).join(''));
+      if (n % 3 === 0) sonar('fiel');
+    }, 45);
+  }
+  const lineaFiel = () => LINEA + S.cic;
+
+  // ───────── Avisos ─────────
+  function aviso(html) {
+    const a = el('div', 'aviso', html);
+    $('#avisos').appendChild(a);
+    setTimeout(() => a.classList.add('fuera'), 2600);
+    setTimeout(() => a.remove(), 3200);
+  }
+  function desbloquearGlosa(gid) {
+    if (G.glosario[gid] || !GLOSARIO[gid]) return;
+    G.glosario[gid] = true; guardarGlobal();
+    aviso(`<img src="assets/ui/menu_cuaderno.png" alt=""> Nota al cuaderno: <b>${GLOSARIO[gid][0]}</b>`);
+  }
+
+  // ───────── Bucle principal ─────────
+  function avanzar() {
+    clearTimeout(timerAuto);
+    esperando = false;
+    for (;;) {
+      const p = GUION[S.c].pasos[S.i];
+      if (!p || p.t === 'fincap') { siguienteCapitulo(); return; }
+      S.actual = S.i; S.i++;
+      switch (p.t) {
+        case 'n': case 'd': mostrarTexto(p); return;
+        case 'fondo': S.escena.fondo = p.id; pintarFondo(true); break;
+        case 'entra': S.escena.actores[p.p] = p.pos; pintarActores(); break;
+        case 'sale': delete S.escena.actores[p.p]; pintarActores(); break;
+        case 'salen': S.escena.actores = {}; pintarActores(); break;
+        case 'obj': S.escena.obj = p.id; pintarObjeto(); break;
+        case 'glosa': p.ids.forEach(desbloquearGlosa); break;
+        case 'hito':
+          if (!G.hitos[p.id]) { G.hitos[p.id] = true; guardarGlobal(); aviso(`<img src="assets/logros/${HITOS[p.id][1]}.png" alt=""> Hito: <b>${HITOS[p.id][0]}</b>`); }
+          break;
+        case 'div': ponerFiel(p.v === '?' ? null : lineaFiel()); break;
+        case 'fx': efecto(p.id); break;
+        case 'voces': mostrarVoces(p); return;
+        case 'rel': relectura(); return;
+        case 'fin': mostrarFin(p.id); return;
+        default: break; // 'et'
+      }
+    }
+  }
+
+  function siguienteCapitulo() {
+    if (S.c + 1 >= GUION.length) { volverAlTitulo(); return; }
+    S.c++; S.i = 0; S.actual = 0; S.cruce = null;
+    S.escena.actores = {}; S.escena.obj = null;
+    pintarActores(); pintarObjeto();
+    iniciarCapitulo();
+  }
+
+  function iniciarCapitulo() {
+    G.caps[S.c] = true; guardarGlobal();
+    guardarPartida('auto');
+    mostrarCartel(GUION[S.c], () => avanzar());
+  }
+
+  // ───────── Texto ─────────
+  function formatoRef(ref) {
+    const [parte, cap] = ref.split('-');
+    return `❦ Texto de Cervantes · ${parte === 'I' ? 'Primera' : 'Segunda'} parte, cap. ${cap}`;
+  }
+  function mostrarTexto(p) {
+    const clave = `${S.c}:${S.actual}`;
+    const yaLeido = !!G.leidos[clave];
+    G.leidos[clave] = 1; guardarGlobal();
+    const P = p.t === 'd' ? (PERSONAJES[p.p] || { nombre: p.p }) : null;
+    const nombre = p.nombre || (P && P.nombre) || '';
+    const caja = $('#caja');
+    caja.className = 'caja' + (p.t === 'n' ? ' narracion' : '') + (p.p ? ' de-' + p.p : '');
+    $('#nombre').textContent = nombre;
+    $('#nombre').style.color = (P && P.color) || '';
+    $('#nombre').hidden = !nombre;
+    const retrato = P && P.retrato && (!p.nombre || p.p !== 'alonso') ? P.retrato : null;
+    $('#retrato').innerHTML = retrato ? `<img src="assets/retratos/${retrato}.png" alt="">` : '';
+    $('#retrato').hidden = !retrato;
+    $('#cita').textContent = p.ref ? formatoRef(p.ref) : '';
+    $('#cita').hidden = !p.ref;
+    marcarHablante(p.t === 'd' ? p.p : null);
+    historial.push({ nombre, x: p.x, ref: p.ref });
+    if (historial.length > 300) historial.shift();
+    escribir(p.x, yaLeido);
+  }
+
+  function escribir(texto, yaLeido) {
+    clearInterval(escribiendo);
+    textoActual = texto;
+    const t = $('#texto');
+    $('#sigue').classList.remove('visible');
+    const vel = G.ajustes.vel;
+    const deprisa = saltar || saltarTecla;
+    if (deprisa && !yaLeido && G.ajustes.soloLeido) { pararSaltar(); }
+    if (vel <= 0 || ((saltar || saltarTecla) && (yaLeido || !G.ajustes.soloLeido))) { t.textContent = texto; terminarTexto(yaLeido); return; }
+    let n = 0;
+    t.textContent = '';
+    escribiendo = setInterval(() => {
+      n += 1;
+      t.textContent = texto.slice(0, n);
+      if (n >= texto.length) { clearInterval(escribiendo); escribiendo = null; terminarTexto(yaLeido); }
+    }, vel);
+    textoYaLeido = yaLeido;
+  }
+  let textoYaLeido = false;
+  function completarTexto() {
+    if (!escribiendo) return;
+    const ya = textoYaLeido;
+    clearInterval(escribiendo); escribiendo = null;
+    $('#texto').textContent = textoActual;
+    terminarTexto(ya);
+  }
+  function terminarTexto(yaLeido) {
+    esperando = true;
+    $('#sigue').classList.add('visible');
+    if ((saltar || saltarTecla) && (yaLeido || !G.ajustes.soloLeido)) { timerAuto = setTimeout(avanzar, 35); return; }
+    if (auto) timerAuto = setTimeout(avanzar, (900 + textoActual.length * 32) / G.ajustes.auto);
+  }
+
+  function pulsar() {
+    if (bloqueo || hayModal() || !S || ocultaUI) { if (ocultaUI) alternarUI(); return; }
+    if (escribiendo) { completarTexto(); return; }
+    if (esperando) { sonar('pagina'); avanzar(); }
+  }
+
+  // ───────── Efectos ─────────
+  function efecto(fx) {
+    const esc = $('#escenario');
+    const capa = $('#efecto');
+    switch (fx) {
+      case 'temblor': esc.classList.remove('temblor'); void esc.offsetWidth; esc.classList.add('temblor'); break;
+      case 'destello': capa.className = ''; void capa.offsetWidth; capa.className = 'destello'; break;
+      case 'oscuro': capa.className = ''; void capa.offsetWidth; capa.className = 'oscuro'; break;
+      case 'tinta': capa.className = ''; void capa.offsetWidth; capa.className = 'tinta'; sonar('tinta'); $('#fiel').classList.add('tembloroso'); setTimeout(() => $('#fiel').classList.remove('tembloroso'), 1200); break;
+      case 'congelar': S.escena.congelado = true; document.body.classList.add('congelado'); break;
+      case 'descongelar': S.escena.congelado = false; document.body.classList.remove('congelado'); break;
+      default: break;
+    }
+  }
+
+  // ───────── Cartel de capítulo ─────────
+  function mostrarCartel(cap, alAcabar) {
+    bloqueo = true;
+    const c = $('#cartel');
+    const lugar = cap.lugar ? `<div class="cartel-lugar"><img src="assets/lugares/lugar_${cap.lugar}.png" alt=""> ${LUGARES[cap.lugar]}</div>` : '<div class="cartel-lugar">❦</div>';
+    c.innerHTML = `<div class="cartel-num">${cap.num}</div><div class="cartel-titulo">${cap.titulo}</div><img class="cartel-divisor" src="assets/ui/divisor_noche.png" alt=""><div class="cartel-ref">${cap.ref}</div>${lugar}`;
+    c.classList.add('visible');
+    sonar('fin');
+    let hecho = false;
+    const cerrar = () => {
+      if (hecho) return; hecho = true;
+      c.classList.remove('visible'); c.onclick = null;
+      setTimeout(() => { bloqueo = false; alAcabar(); }, 450);
+    };
+    c.onclick = (e) => { e.stopPropagation(); cerrar(); };
+    setTimeout(cerrar, saltar || saltarTecla ? 500 : 3200);
+  }
+
+  // ───────── Las tres voces (encrucijada) ─────────
+  function mostrarVoces(p) {
+    bloqueo = true;
+    pararSaltar(); pararAuto();
+    const copia = { ...S, cruce: null, i: S.actual };
+    S.cruce = JSON.stringify(copia);
+    guardarPartida('auto');
+    const clave = `${S.c}:${S.actual}`;
+    const tachadas = S.tach[clave] || [];
+    const v = $('#voces');
+    v.innerHTML = '';
+    v.appendChild(el('div', 'voces-pregunta', p.q));
+    const fila = el('div', 'voces-fila');
+    p.ops.forEach((op, k) => {
+      const VZ = VOCES[op.voz];
+      const b = el('button', 'voz' + (tachadas.includes(k) ? ' tachada' : ''));
+      b.innerHTML = `<span class="voz-tecla">${k + 1}</span><span class="voz-retrato"><img src="assets/retratos/${VZ.retrato}.png" alt=""></span><span class="voz-nombre"><img src="assets/ui/${VZ.icono}.png" alt=""> ${VZ.nombre}</span><span class="voz-texto">${op.x}</span>${tachadas.includes(k) ? '<span class="voz-sello">Línea apócrifa ya leída</span>' : ''}`;
+      b.onclick = (e) => { e.stopPropagation(); elegir(p, k); };
+      fila.appendChild(b);
+    });
+    v.appendChild(fila);
+    v.classList.add('visible');
+    v._p = p;
+  }
+  function elegir(p, k) {
+    const v = $('#voces');
+    if (!v.classList.contains('visible')) return;
+    const op = p.ops[k];
+    v.classList.remove('visible'); v._p = null;
+    bloqueo = false;
+    sonar('elegir');
+    historial.push({ nombre: VOCES[op.voz].nombre, x: '➤ ' + op.x, eleccion: true });
+    if (op.ok) { avanzar(); return; }
+    const clave = `${S.c}:${S.actual}`;
+    S.tach[clave] = [...new Set([...(S.tach[clave] || []), k])];
+    efecto('tinta');
+    ponerFiel(op.div);
+    const destino = ETQ[op.ir];
+    S.c = destino.c; S.i = destino.i;
+    setTimeout(avanzar, 500);
+  }
+  function relectura() {
+    bloqueo = true;
+    pararSaltar(); pararAuto();
+    const r = $('#relectura');
+    r.innerHTML = '<div>La tinta se retira…</div><small>El segundo autor vuelve atrás en el cartapacio.</small>';
+    r.classList.add('visible');
+    sonar('tinta');
+    setTimeout(() => {
+      volverACruce(true);
+      r.classList.remove('visible');
+    }, 1900);
+  }
+  function volverACruce(cicatriz) {
+    if (!S.cruce) { volverAlTitulo(); return; }
+    const guardar = { tach: S.tach, cic: S.cic + (cicatriz ? 0.000071 : 0), cruce: S.cruce };
+    const snap = JSON.parse(S.cruce);
+    S = { ...snap, ...guardar };
+    if (S.div != null) S.div = lineaFiel();
+    pintarEscena();
+    bloqueo = false;
+    avanzar();
+  }
+
+  // ───────── Finales ─────────
+  function mostrarFin(fid) {
+    bloqueo = true;
+    pararSaltar(); pararAuto();
+    const F = FINALES[fid];
+    const nuevo = !G.finales[fid];
+    G.finales[fid] = true; guardarGlobal(true);
+    const verdadero = fid === 'verdadero';
+    const linea = verdadero ? textoFiel(lineaFiel()) : F.linea;
+    ponerFiel(verdadero ? lineaFiel() : parseFloat(F.linea));
+    const perfecta = verdadero && S.cic === 0;
+    sonar('fin');
+    const f = $('#fin');
+    f.className = verdadero ? 'visible verdadero' : 'visible';
+    f.innerHTML = `
+      <div class="fin-tipo">${F.tipo}${nuevo ? ' · nuevo' : ''}</div>
+      <img class="fin-icono" src="assets/logros/${F.icono}.png" alt="">
+      <div class="fin-titulo">${F.titulo}</div>
+      <div class="fin-linea">Línea ${linea}${perfecta ? ' · lectura perfecta' : ''}</div>
+      <p class="fin-texto">${F.texto}</p>
+      ${verdadero ? `<p class="fin-creditos">Basado en <i>El ingenioso hidalgo don Quijote de la Mancha</i> (1605) y su <i>Segunda parte</i> (1615), de Miguel de Cervantes.<br>Las citas marcadas con ❦ son texto original de la novela.<br>Finales descubiertos: ${Object.keys(G.finales).length} de ${ORDEN_FINALES.length}.</p>` : ''}
+      <div class="fin-botones"></div>`;
+    const bot = f.querySelector('.fin-botones');
+    if (!verdadero && S.cruce) {
+      const b = el('button', 'boton primario', 'Volver a la encrucijada');
+      b.onclick = (e) => { e.stopPropagation(); f.className = ''; volverACruce(true); };
+      bot.appendChild(b);
+    }
+    const t = el('button', 'boton', 'Volver al título');
+    t.onclick = (e) => { e.stopPropagation(); f.className = ''; S.cruce && !verdadero && guardarPartida('auto'); volverAlTitulo(); };
+    bot.appendChild(t);
+  }
+
+  // ───────── Auto / saltar / ocultar ─────────
+  function pararAuto() { auto = false; clearTimeout(timerAuto); $('#b-auto').classList.remove('activo'); }
+  function pararSaltar() { saltar = false; $('#b-saltar').classList.remove('activo'); }
+  function alternarAuto() {
+    auto = !auto; $('#b-auto').classList.toggle('activo', auto);
+    if (auto) { pararSaltar(); if (esperando && !bloqueo) avanzar(); }
+    else clearTimeout(timerAuto);
+  }
+  function alternarSaltar() {
+    saltar = !saltar; $('#b-saltar').classList.toggle('activo', saltar);
+    if (saltar) { auto = false; $('#b-auto').classList.remove('activo'); if (escribiendo) completarTexto(); else if (esperando && !bloqueo) avanzar(); }
+  }
+  function alternarUI() { ocultaUI = !ocultaUI; document.body.classList.toggle('ui-oculta', ocultaUI); }
+
+  // ───────── Guardar / cargar ─────────
+  function guardarPartida(hueco) {
+    if (!S) return;
+    const copia = JSON.parse(JSON.stringify(S));
+    if (hueco !== 'auto' || copia.i !== 0) copia.i = copia.actual;
+    const ultimo = historial.filter((h) => !h.eleccion).slice(-1)[0];
+    G.partidas[hueco] = { S: copia, fecha: new Date().toISOString(), cap: `${GUION[S.c].num} · ${GUION[S.c].titulo}`, texto: ultimo ? ultimo.x.slice(0, 90) : '' };
+    guardarGlobal(true);
+  }
+  function cargarPartida(hueco) {
+    const P = G.partidas[hueco]; if (!P) return;
+    cerrarModal();
+    S = JSON.parse(JSON.stringify(P.S));
+    historial = [];
+    entrarAlJuego();
+    pintarEscena();
+    if (S.i === 0) iniciarCapitulo(); else avanzar();
+  }
+
+  // ───────── Ventanas (modales) ─────────
+  const hayModal = () => $('#modal').classList.contains('visible');
+  function abrirModal(titulo, contenido, clase = '') {
+    pararAuto();
+    const m = $('#modal');
+    m.className = 'visible ' + clase;
+    m.innerHTML = '';
+    const caja = el('div', 'modal-caja');
+    const cab = el('div', 'modal-cab', `<span>${titulo}</span>`);
+    const x = el('button', 'modal-cerrar', '<img src="assets/ui/ui_cerrar.png" alt="Cerrar">');
+    x.onclick = cerrarModal; cab.appendChild(x);
+    caja.appendChild(cab);
+    const cuerpo = el('div', 'modal-cuerpo'); cuerpo.appendChild(contenido);
+    caja.appendChild(cuerpo);
+    m.appendChild(caja);
+    m.onclick = (e) => { if (e.target === m) cerrarModal(); };
+  }
+  function cerrarModal() { $('#modal').className = ''; $('#modal').innerHTML = ''; }
+
+  function verHistorial() {
+    const c = el('div', 'historial');
+    if (!historial.length) c.appendChild(el('p', 'vacio', 'Todavía no hay nada que releer.'));
+    historial.forEach((h) => {
+      const l = el('div', 'hist-linea' + (h.eleccion ? ' eleccion' : ''));
+      l.innerHTML = `${h.nombre ? `<b>${h.nombre}</b>` : ''}<span>${h.x}</span>${h.ref ? `<small>${formatoRef(h.ref)}</small>` : ''}`;
+      c.appendChild(l);
+    });
+    abrirModal('Historial', c, 'oscuro');
+    requestAnimationFrame(() => { const cu = $('#modal .modal-cuerpo'); cu.scrollTop = cu.scrollHeight; });
+  }
+
+  function verCuaderno() {
+    const c = el('div', 'cuaderno');
+    const lista = el('div', 'cuaderno-lista');
+    const def = el('div', 'cuaderno-def', '<p class="vacio">Elige una palabra. Las notas se desbloquean al leer.</p>');
+    const ids = Object.keys(GLOSARIO);
+    const total = ids.filter((k) => G.glosario[k]).length;
+    ids.forEach((k) => {
+      const ok = G.glosario[k];
+      const b = el('button', 'cuaderno-item' + (ok ? '' : ' bloqueado'), ok ? GLOSARIO[k][0] : '· · ·');
+      b.disabled = !ok;
+      b.onclick = () => {
+        lista.querySelectorAll('.activo').forEach((x) => x.classList.remove('activo'));
+        b.classList.add('activo');
+        def.innerHTML = `<h3>${GLOSARIO[k][0]}</h3><img src="assets/ui/divisor_pergamino.png" alt=""><p>${GLOSARIO[k][1]}</p>`;
+      };
+      lista.appendChild(b);
+    });
+    c.append(lista, def);
+    abrirModal(`Cuaderno del segundo autor · ${total}/${ids.length}`, c, 'pergamino');
+  }
+
+  function verPartidas(modo) {
+    const c = el('div', 'partidas');
+    const huecos = modo === 'cargar' ? ['auto', 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6];
+    huecos.forEach((h) => {
+      const P = G.partidas[h];
+      const b = el('button', 'hueco' + (P ? '' : ' libre'));
+      const fecha = P ? new Date(P.fecha).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '';
+      b.innerHTML = `<span class="hueco-n">${h === 'auto' ? 'Auto' : h}</span>${P ? `<span class="hueco-cap">${P.cap}</span><span class="hueco-texto">${P.texto}</span><span class="hueco-fecha">${fecha}</span>` : '<span class="hueco-cap">— vacío —</span>'}`;
+      if (modo === 'cargar') { b.disabled = !P; b.onclick = () => cargarPartida(h); }
+      else b.onclick = () => { if (P && !confirm('¿Sobrescribir esta partida?')) return; guardarPartida(h); cerrarModal(); aviso(`<img src="assets/ui/menu_guardar.png" alt=""> Partida guardada en el hueco ${h}`); };
+      c.appendChild(b);
+    });
+    abrirModal(modo === 'cargar' ? 'Cargar partida' : 'Guardar partida', c, 'oscuro');
+  }
+
+  function verAjustes() {
+    const A = G.ajustes;
+    const c = el('div', 'ajustes');
+    c.innerHTML = `
+      <label>Velocidad del texto <input type="range" id="a-vel" min="0" max="60" step="2" value="${60 - A.vel}"><small>lenta · rápida (al máximo, instantáneo)</small></label>
+      <label>Velocidad del modo automático <input type="range" id="a-auto" min="0.5" max="2.5" step="0.1" value="${A.auto}"><small>pausada · ágil</small></label>
+      <label class="fila"><input type="checkbox" id="a-leido" ${A.soloLeido ? 'checked' : ''}> Saltar solo el texto ya leído</label>
+      <label class="fila"><input type="checkbox" id="a-sonido" ${A.sonido ? 'checked' : ''}> Sonidos</label>
+      <div class="ajustes-botones"><button class="boton" id="a-pantalla">Pantalla completa (F)</button><button class="boton peligro" id="a-borrar">Borrar todo el progreso</button></div>
+      <div class="teclas"><b>Teclas:</b> Espacio/Intro avanzar · Ctrl (mantener) saltar · A automático · S saltar · L historial · C cuaderno · H ocultar texto · 1-2-3 elegir voz · Esc menú</div>`;
+    c.querySelector('#a-vel').oninput = (e) => { A.vel = 60 - +e.target.value; guardarGlobal(); };
+    c.querySelector('#a-auto').oninput = (e) => { A.auto = +e.target.value; guardarGlobal(); };
+    c.querySelector('#a-leido').onchange = (e) => { A.soloLeido = e.target.checked; guardarGlobal(); };
+    c.querySelector('#a-sonido').onchange = (e) => { A.sonido = e.target.checked; guardarGlobal(); };
+    c.querySelector('#a-pantalla').onclick = pantallaCompleta;
+    c.querySelector('#a-borrar').onclick = () => {
+      if (!confirm('Se borrarán partidas, finales, notas y capítulos desbloqueados. ¿Seguro?')) return;
+      localStorage.removeItem(CLAVE); location.reload();
+    };
+    abrirModal('Ajustes', c, 'oscuro');
+  }
+
+  function verFinales() {
+    const c = el('div', 'galeria');
+    c.appendChild(el('h4', '', 'Finales'));
+    const g = el('div', 'galeria-grid');
+    ORDEN_FINALES.forEach((fid) => {
+      const F = FINALES[fid], ok = G.finales[fid];
+      g.appendChild(el('div', 'galeria-item' + (ok ? '' : ' bloqueado'), `<img src="assets/logros/${ok ? F.icono : 'bloqueado'}.png" alt=""><b>${ok ? F.titulo : '???'}</b><small>${ok ? F.tipo + ' · Línea ' + F.linea : 'Sin descubrir'}</small>`));
+    });
+    c.appendChild(g);
+    c.appendChild(el('h4', '', 'Hitos de la historia'));
+    const h = el('div', 'galeria-grid');
+    Object.entries(HITOS).forEach(([hid, [nombre, icono]]) => {
+      const ok = G.hitos[hid];
+      h.appendChild(el('div', 'galeria-item' + (ok ? '' : ' bloqueado'), `<img src="assets/logros/${ok ? icono : 'bloqueado'}.png" alt=""><b>${ok ? nombre : '???'}</b>`));
+    });
+    c.appendChild(h);
+    abrirModal(`Finales · ${Object.keys(G.finales).length}/${ORDEN_FINALES.length}`, c, 'oscuro');
+  }
+
+  function verCapitulos() {
+    const c = el('div', 'capitulos');
+    GUION.forEach((cap, i) => {
+      const ok = G.caps[i];
+      const b = el('button', 'capitulo' + (ok ? '' : ' bloqueado'));
+      b.innerHTML = ok
+        ? `${cap.lugar ? `<img src="assets/lugares/lugar_${cap.lugar}.png" alt="">` : '<span class="sin-lugar">❦</span>'}<span><b>${cap.num}</b> ${cap.titulo}<small>${cap.ref}</small></span>`
+        : `<img src="assets/ui/ui_candado.png" alt=""><span><b>${cap.num}</b> · · ·</span>`;
+      b.disabled = !ok;
+      b.onclick = () => { cerrarModal(); empezar(i); };
+      c.appendChild(b);
+    });
+    abrirModal('Capítulos', c, 'oscuro');
+  }
+
+  function pantallaCompleta() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.().catch(() => {});
+  }
+
+  // ───────── Pantalla de título ─────────
+  function entrarAlJuego() {
+    $('#titulo').classList.remove('visible');
+    document.body.classList.add('jugando');
+  }
+  function empezar(c) {
+    S = nuevaS(c);
+    historial = [];
+    entrarAlJuego();
+    pintarEscena();
+    iniciarCapitulo();
+  }
+  function volverAlTitulo() {
+    clearInterval(escribiendo); escribiendo = null; esperando = false; bloqueo = false;
+    pararAuto(); pararSaltar();
+    S = null;
+    document.body.classList.remove('jugando', 'congelado', 'ui-oculta'); ocultaUI = false;
+    $('#voces').classList.remove('visible'); $('#cartel').classList.remove('visible'); $('#fin').className = '';
+    montarTitulo();
+  }
+  function montarTitulo() {
+    const t = $('#titulo');
+    t.querySelector('.titulo-fondo').innerHTML = FONDOS('titulo');
+    const menu = t.querySelector('.titulo-menu');
+    menu.innerHTML = '';
+    const nFin = Object.keys(G.finales).length;
+    const opciones = [
+      G.partidas.auto && ['Continuar', () => cargarPartida('auto'), 'primario'],
+      ['Nueva lectura', () => empezar(0), G.partidas.auto ? '' : 'primario'],
+      ['Cargar', () => verPartidas('cargar')],
+      ['Capítulos', verCapitulos],
+      [`Finales ${nFin}/${ORDEN_FINALES.length}`, verFinales],
+      ['Cuaderno', verCuaderno],
+      ['Ajustes', verAjustes],
+    ].filter(Boolean);
+    opciones.forEach(([txt, fn, cl]) => { const b = el('button', 'boton ' + (cl || ''), txt); b.onclick = fn; menu.appendChild(b); });
+    const v = G.finales.verdadero ? '1.605000' : '1.6' + String((Math.random() * 99999) | 0).padStart(5, '0');
+    t.querySelector('.titulo-fiel').textContent = v;
+    t.classList.add('visible');
+  }
+
+  // ───────── Entrada: ratón, toque y teclado ─────────
+  function montar() {
+    ajustarTamano();
+    $('#escenario').addEventListener('click', (e) => { if (e.target.closest('button, #modal, .barra, #titulo')) return; pulsar(); });
+    $('#escenario').addEventListener('contextmenu', (e) => { if (!document.body.classList.contains('jugando')) return; e.preventDefault(); alternarUI(); });
+    $('#escenario').addEventListener('wheel', (e) => { if (document.body.classList.contains('jugando') && !hayModal() && e.deltaY < 0) verHistorial(); }, { passive: true });
+    const barra = {
+      'b-auto': alternarAuto, 'b-saltar': alternarSaltar, 'b-hist': verHistorial, 'b-cuaderno': verCuaderno,
+      'b-guardar': () => verPartidas('guardar'), 'b-cargar': () => verPartidas('cargar'), 'b-ajustes': verAjustes,
+      'b-ocultar': alternarUI,
+      'b-titulo': () => { if (confirm('¿Volver al título? Se guardará automáticamente donde estás.')) { guardarPartida('auto'); volverAlTitulo(); } },
+    };
+    for (const [bid, fn] of Object.entries(barra)) $('#' + bid).onclick = (e) => { e.stopPropagation(); fn(); };
+
+    addEventListener('keydown', (e) => {
+      const jugando = document.body.classList.contains('jugando');
+      if (e.key === 'Escape') { if (hayModal()) cerrarModal(); else if (jugando) verAjustes(); return; }
+      if (e.key === 'f' || e.key === 'F') { pantallaCompleta(); return; }
+      if (hayModal() || !jugando) return;
+      const v = $('#voces');
+      if (v.classList.contains('visible') && ['1', '2', '3'].includes(e.key)) { const k = +e.key - 1; if (v._p && v._p.ops[k]) elegir(v._p, k); return; }
+      if (e.key === 'Control') { if (!saltarTecla) { saltarTecla = true; if (escribiendo) completarTexto(); else if (esperando && !bloqueo) avanzar(); } return; }
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pulsar(); return; }
+      const k = e.key.toLowerCase();
+      if (k === 'a') alternarAuto();
+      else if (k === 's') alternarSaltar();
+      else if (k === 'l') verHistorial();
+      else if (k === 'c') verCuaderno();
+      else if (k === 'h') alternarUI();
+    });
+    addEventListener('keyup', (e) => { if (e.key === 'Control') saltarTecla = false; });
+    addEventListener('blur', () => { saltarTecla = false; });
+    montarTitulo();
+  }
+
+  document.addEventListener('DOMContentLoaded', montar);
+})();

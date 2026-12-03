@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Quijote · Línea 1605</title>
+  <meta name="description" content="Novela visual sobre la historia verdadera de don Quijote, según el manuscrito de Cide Hamete Benengeli.">
+  <meta name="theme-color" content="#0b0910">
+  <link rel="icon" type="image/png" href="assets/logros/lucido.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <div id="marco">
+    <div id="escenario">
+      <div class="fondo-capa visible"></div>
+      <div class="fondo-capa"></div>
+      <div id="actores"></div>
+      <div id="objeto"></div>
+      <div id="vineta"></div>
+      <div id="efecto"></div>
+
+      <div id="fiel" class="interfaz" title="El Fiel de Cide Hamete: 1.605 es la historia verdadera; 1.614, la del Impostor">
+        <div class="fiel-rotulo">Fiel de Cide Hamete</div>
+        <div id="fiel-digitos"></div>
+      </div>
+
+      <div class="barra interfaz">
+        <button id="b-auto" title="Automático (A)">Auto</button>
+        <button id="b-saltar" title="Saltar (S · mantener Ctrl)">Saltar</button>
+        <button id="b-hist" title="Historial (L)">Historial</button>
+        <button id="b-cuaderno" title="Cuaderno (C)"><img src="assets/ui/menu_cuaderno.png" alt=""> Cuaderno</button>
+        <button id="b-guardar" title="Guardar"><img src="assets/ui/menu_guardar.png" alt=""> Guardar</button>
+        <button id="b-cargar" title="Cargar">Cargar</button>
+        <button id="b-ajustes" title="Ajustes (Esc)"><img src="assets/ui/menu_ajustes.png" alt=""></button>
+        <button id="b-ocultar" title="Ocultar el texto (H)">◐</button>
+        <button id="b-titulo" title="Volver al título">✕</button>
+      </div>
+
+      <div id="caja" class="caja interfaz">
+        <div id="retrato" hidden></div>
+        <div id="nombre" hidden></div>
+        <div id="texto"></div>
+        <div id="cita" hidden></div>
+        <div id="sigue">❧</div>
+      </div>
+
+      <div id="avisos"></div>
+      <div id="voces"></div>
+      <div id="cartel"></div>
+      <div id="relectura"></div>
+      <div id="fin"></div>
+
+      <div id="titulo">
+        <div class="titulo-fondo"></div>
+        <div class="titulo-contenido">
+          <div class="titulo-fiel"></div>
+          <h1>Quijote</h1>
+          <div class="titulo-sub">· Línea 1605 ·</div>
+          <p class="titulo-lema">Novela visual sobre la historia verdadera de don Quijote de la Mancha,<br>según el manuscrito de Cide Hamete Benengeli</p>
+          <div class="titulo-menu"></div>
+        </div>
+        <div class="titulo-pie">Basado en la obra de Miguel de Cervantes (1605 · 1615)</div>
+      </div>
+
+      <div id="modal"></div>
+    </div>
+  </div>
+
+  <script src="js/datos.js"></script>
+  <script src="js/guion.js"></script>
+  <script src="js/fondos.js"></script>
+  <script src="js/motor.js"></script>
+</body>
+</html>
