@@ -44,6 +44,8 @@ window.PERSONAJES = {
   barbara:   { nombre: 'Bárbara', sprite: 'barbara', alto: 62, mira: 'der' },
   bramidan:  { nombre: 'Bramidán de Tajayunque', sprite: 'bramidan_rey_de_chipre', alto: 78, mira: 'der' },
   escribano: { nombre: 'El escribano' },
+  pedro:     { nombre: 'Maese Pedro', color: '#9fc48a' },
+  trujaman:  { nombre: 'El trujamán' },
   razon:     { nombre: 'La Razón', sprite: 'la_razon', retrato: 'la_razon', alto: 64, mira: 'der' },
 };
 
@@ -57,7 +59,7 @@ window.VOCES = {
 window.LUGARES = {
   toledo: 'Toledo', argamasilla: 'Un lugar de la Mancha', montiel: 'Campo de Montiel',
   sierra_morena: 'Sierra Morena', el_toboso: 'El Toboso', zaragoza: 'Camino de Zaragoza',
-  barcelona: 'Barcelona',
+  barcelona: 'Barcelona', ruidera: 'Lagunas de Ruidera',
 };
 
 // Cuaderno del segundo autor: palabras y nombres de la obra
@@ -102,6 +104,10 @@ window.GLOSARIO = {
   plectro: ['«Forsi altro canterà…»', '«Quizá otro cantará con mejor plectro»: verso de Ariosto con el que Cervantes cierra la primera parte. Dejó la puerta abierta… y alguien se coló por ella.'],
   sanson: ['Sansón Carrasco', 'Bachiller por Salamanca y vecino de don Quijote. Se disfraza dos veces de caballero para vencerle y obligarle a volver a casa.'],
   encantadores: ['Encantadores', 'Magos de los libros de caballerías. A don Quijote le sirven para explicarlo todo: si la realidad no se parece a sus libros, es que un encantador la ha cambiado.'],
+  retablo: ['Retablo', 'Teatrillo de títeres. El de maese Pedro representa, con figuras de pasta, una historia de caballeros sacada de los romances.'],
+  trujaman: ['Trujamán', 'Intérprete o explicador. En el retablo, el muchacho que va contando con una varilla lo que hacen los títeres.'],
+  melisendra: ['Gaiferos y Melisendra', 'Personajes de los romances carolingios: don Gaiferos rescata a su esposa Melisendra, cautiva de los moros. Todo el mundo en España conocía esos romances.'],
+  sansuena: ['Sansueña', 'Nombre que dan los romances viejos a una ciudad de moros. En el retablo, el trujamán dice que es Zaragoza.'],
   gaban: ['Caballero del Verde Gabán', 'Don Diego de Miranda, hidalgo rico y sensato que acompaña a don Quijote en la aventura de los leones. El gabán es un abrigo con capucha.'],
   leones: ['Caballero de los Leones', 'Nuevo sobrenombre que adopta don Quijote después de la aventura de los leones.'],
   barataria: ['Ínsula Barataria', 'El «gobierno» que los duques dan a Sancho como burla. En realidad es un pueblo de tierra adentro; el nombre juega con «barato».'],
@@ -142,4 +148,5 @@ window.HITOS = {
   galeote: ['Los galeotes liberados', 'galeote'],
   penitente: ['La penitencia en Sierra Morena', 'penitente'],
   leon: ['El Caballero de los Leones', 'leon'],
+  retablo: ['El retablo de maese Pedro', 'bolsa'],
 };

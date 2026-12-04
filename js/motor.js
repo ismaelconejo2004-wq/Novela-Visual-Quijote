@@ -16,6 +16,20 @@
       return { ...base, ...g, ajustes: { ...base.ajustes, ...(g.ajustes || {}) } };
     } catch { return base; }
   })();
+  // v2: se insertó el capítulo «El retablo de maese Pedro» en la posición 9.
+  // El progreso guardado antes apunta a capítulos que se han movido un puesto.
+  if ((G.version || 1) < 2) {
+    const mover = (c) => (c >= 9 ? c + 1 : c);
+    const caps = {}; Object.keys(G.caps).forEach((c) => { caps[mover(+c)] = true; }); G.caps = caps;
+    const leidos = {}; Object.keys(G.leidos).forEach((k) => { const [c, i] = k.split(':'); leidos[`${mover(+c)}:${i}`] = 1; }); G.leidos = leidos;
+    Object.values(G.partidas).forEach((P) => {
+      if (!P || !P.S) return;
+      P.S.c = mover(P.S.c);
+      if (P.S.cruce) { try { const x = JSON.parse(P.S.cruce); x.c = mover(x.c); P.S.cruce = JSON.stringify(x); } catch { P.S.cruce = null; } }
+    });
+    G.version = 2;
+    try { localStorage.setItem(CLAVE, JSON.stringify(G)); } catch { /* sin espacio */ }
+  }
   let guardadoPendiente = null;
   const guardarGlobal = (ya) => {
     clearTimeout(guardadoPendiente);

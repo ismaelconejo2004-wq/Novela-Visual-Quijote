@@ -14,9 +14,9 @@ O abre `index.html` en el navegador (doble clic). No necesita instalar nada.
 - Teclas: A automático · S saltar (o mantener Ctrl) · L historial · C cuaderno · H ocultar el texto · F pantalla completa · Esc menú.
 
 ## Contenido
-- Prólogo + 13 capítulos, de la primera salida (I, 1) a la muerte de Alonso Quijano (II, 74).
+- Prólogo + 14 capítulos, de la primera salida (I, 1) a la muerte de Alonso Quijano (II, 74), con el retablo de maese Pedro (II, 25-27).
 - **7 finales**: 1 verdadero y 6 apócrifos (entre ellos el de Avellaneda: la Casa del Nuncio).
-- **Cuaderno del segundo autor**: 54 notas que explican palabras y nombres de la época.
+- **Cuaderno del segundo autor**: 58 notas que explican palabras y nombres de la época.
 - Las frases marcadas con ❦ son **texto literal de Cervantes**, con su parte y capítulo. El resto resume o adapta la novela; las ramas falsas están avisadas como apócrifas.
 - El progreso, los finales y 6 huecos de partida se guardan en el navegador.
 

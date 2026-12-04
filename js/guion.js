@@ -267,6 +267,8 @@ window.GUION = (() => {
     N("Para que no los buscase, tapiaron el aposento. Cuando don Quijote se levantó, lo primero que hizo fue ir a ver sus libros; y, como no hallaba el aposento, andaba de una en otra parte buscándolo."),
     E('alonso', 'centro'),
     D('sobrina', "Vino un encantador sobre una nube una noche, y, apeándose de una sierpe en que venía caballero, entró en el aposento, y no sé lo que hizo dentro, que a cabo de poca pieza salió volando por el tejado y dejó la casa llena de humo."),
+    D('sobrina', "Dijo también que se llamaba el sabio Muñatón.", 'I-7'),
+    Dn('alonso', 'Don Quijote', "Frestón diría.", 'I-7'),
     D('ama', "No sé si se llamaba Frestón o Fritón; sólo sé que acabó en tón su nombre.", 'I-7'),
     Dn('alonso', 'Don Quijote', "Así es, que ése es un sabio encantador, grande enemigo mío, que me tiene ojeriza…", 'I-7'),
     GL('freston'),
@@ -345,7 +347,7 @@ window.GUION = (() => {
     FINCAP,
 
     ET('c4_razon'),
-    N("Don Quijote frena a Rocinante. Se alza la visera de cartón y entorna los ojos…"),
+    N("Don Quijote frena a Rocinante. Se levanta un poco la celada de cartón y entorna los ojos…"),
     D('quijote', "Molinos. Son molinos, Sancho."),
     D('sancho', "¡Eso le estoy diciendo!"),
     N("Se quedaron los dos mirando las aspas un buen rato. Luego siguieron camino, y no ocurrió nada más digno de contarse."),
@@ -473,10 +475,10 @@ window.GUION = (() => {
     FINCAP,
 
     ET('c6_cab'),
-    D('sancho', "¡Princesa ha de ser, señor, de las de corona y manto, y tan alta que no llega uno a verle la cara!"),
-    D('quijote', "¿Y tú cómo lo sabes, si dices que nunca la has visto?"),
-    N("Sancho no supo qué contestar. Mentir de oídas todavía no se le da bien; ya aprenderá."),
-    D('penola', "Sancho aún no miente, lector. Eso vendrá en la segunda parte. Vuelve."), REL,
+    D('sancho', "¡Princesa ha de ser, señor, de las de corona y manto, y de altísimo linaje!"),
+    N("Lo dijo sin pestañear, aunque conocía a Aldonza desde niña y la había visto tirar la barra en la plaza del Toboso."),
+    N("Don Quijote quedó muy contento, y Sancho se tragó lo único que sabía de cierto."),
+    D('penola', "Sancho aún no le miente a su amo, lector. Aprenderá en la segunda parte, y por necesidad. Aquí dice lo que piensa. Vuelve."), REL,
 
     ET('c6_razon'),
     D('sancho', "Señor, esa moza no sabe que vuestra merced existe. Y si lo supiera, se reiría."),
@@ -507,6 +509,7 @@ window.GUION = (() => {
       X('caballero', "Recorre el Toboso casa por casa hasta dar con el palacio, aunque te cueste el día entero.", 'c7_cab', 1.606302),
       C('sancho', "Haz creer a tu amo que la primera labradora que pase es la señora Dulcinea, encantada."),
     ]),
+    D('sancho', "…no será muy difícil hacerle creer que una labradora, la primera que me topare por aquí, es la señora Dulcinea; y, cuando él no lo crea, juraré yo; y si él jurare, tornaré yo a jurar; y si porfiare, porfiaré yo más…", 'II-10'),
     N("Y con esto se sosegó su espíritu y tuvo por bien acabado su negocio…", 'II-10'),
     GL('encantadores'),
     E('quijote', 'izq'), E('sancho', 'centro'), E('dulcinea', 'der'),
@@ -590,7 +593,65 @@ window.GUION = (() => {
   ]},
 
   // ───────────────────────────── CAPÍTULO IX ─────────────────────────────
-  { id: 'c9', num: 'Capítulo IX', titulo: 'La ínsula Barataria', ref: 'Segunda parte · XXX–LVIII', lugar: null, pasos: [
+  { id: 'retablo', num: 'Capítulo IX', titulo: 'El retablo de maese Pedro', ref: 'Segunda parte · XXII–XXVII', lugar: 'ruidera', pasos: [
+    F('camino'), E('quijote', 'izq'), E('sancho', 'der'),
+    N("Antes de seguir, don Quijote quiso bajar a la cueva de Montesinos, cerca de las lagunas de Ruidera. Le descolgaron con una soga, y al cabo de una hora le sacaron dormido."),
+    N("Juró haber visto allí palacios de cristal, al propio Montesinos… y a Dulcinea, encantada, que le pidió seis reales prestados. Sancho, que sabía muy bien quién había encantado a Dulcinea, no se creyó ni una palabra."),
+    D('penola', "Ni Cide Hamete, lector. Escribe en el margen que la aventura le parece apócrifa… y aun así la cuenta. Un buen historiador no tacha lo que no entiende."),
+    F('venta2'), GL('retablo'),
+    N("Aquella noche llegó a la venta un hombre con todo el ojo izquierdo y casi medio carrillo cubierto con un parche de tafetán verde. Era maese Pedro, el titiritero, con su retablo y un mono que adivinaba lo pasado y lo presente."),
+    Dn('sancho', 'Sancho Panza', "Señor mono, ¿qué hace ahora mi mujer Teresa Panza, y en qué se entretiene?"),
+    D('pedro', "Dice el mono que la buena de Teresa Panza está ahora rastrillando una libra de lino, y que tiene a su lado izquierdo un jarro desbocado lleno de buen vino, con que se entretiene en su trabajo."),
+    D('sancho', "Eso creo yo muy bien, porque es ella una bienaventurada, y, si no fuera celosa, no la trocara yo por la giganta Andandona."),
+    N("Se armó el retablo, se encendieron las candelillas, y un muchacho, el trujamán, se puso delante con una varilla en la mano para ir contando la historia."),
+    GL('trujaman', 'melisendra'),
+    D('trujaman', "Esta verdadera historia que aquí a vuesas mercedes se representa es sacada al pie de la letra de las crónicas francesas y de los romances españoles…", 'II-26'),
+    D('trujaman', "Trata de la libertad que dio el señor don Gaiferos a su esposa Melisendra, que estaba cautiva en España, en poder de moros, en la ciudad de Sansueña, que así se llamaba entonces la que hoy se llama Zaragoza.", 'II-26'),
+    GL('sansuena'),
+    D('penola', "Zaragoza, lector. Otra vez Zaragoza. Hasta los títeres saben que es una ciudad peligrosa para esta historia."),
+    N("El muchacho se enredaba en explicaciones, se iba por las ramas y volvía, hasta que don Quijote no pudo más."),
+    D('quijote', "Niño, niño, seguid vuestra historia línea recta y no os metáis en las curvas o transversales; que, para sacar una verdad en limpio, menester son muchas pruebas y repruebas.", 'II-26'),
+    D('pedro', "Muchacho, no te metas en dibujos, sino haz lo que ese señor te manda, que será lo más acertado; sigue tu canto llano, y no te metas en contrapuntos, que se suelen quebrar de sotiles.", 'II-26'),
+    D('penola', "¿Lo has oído? Línea recta. Es lo mismo que vigila el Fiel."),
+    N("Y el trujamán siguió: Melisendra se descolgaba del balcón, don Gaiferos la subía a las ancas de su caballo y huían los dos hacia Francia… y tras ellos salía de Sansueña toda la morisma, con trompetas y atabales."),
+    D('pedro', "Llaneza, muchacho; no te encumbres, que toda afectación es mala.", 'II-26'),
+    FX('temblor'),
+    V("Toda la caballería mora de pasta galopa tras los dos enamorados. Don Quijote se levanta de su asiento…", [
+      X('razon', "Son figurillas de pasta y un muchacho con una varilla. Siéntate y aplaude al titiritero.", 'r_razon', 1.607190),
+      C('caballero', "¡Desenvaina! Que en tu presencia no se le haga superchería a tan famoso caballero y tan atrevido enamorado."),
+      X('sancho', "Pregúntale al mono si la ínsula llegará pronto, que eso sí que interesa.", 'r_sancho', 1.606260),
+    ]),
+    D('quijote', "No consentiré yo que en mis días y en mi presencia se le haga superchería a tan famoso caballero y a tan atrevido enamorado como don Gaiferos. ¡Deteneos, mal nacida canalla; no le sigáis ni persigáis; si no, conmigo sois en la batalla!", 'II-26'),
+    FX('temblor'),
+    N("Y, diciendo y haciendo, desenvainó la espada y comenzó a llover cuchilladas sobre la titerera morisma: derribando a unos, descabezando a otros, estropeando a este y destrozando a aquel."),
+    D('pedro', "¡Deténgase vuesa merced, señor don Quijote, y advierta que estos que derriba, destroza y mata no son verdaderos moros, sino unas figurillas de pasta! ¡Mire, pecador de mí, que me destruye y echa a perder toda mi hacienda!"),
+    FX('destello'),
+    N("En menos de dos credos dio con todo el retablo en el suelo. El rey Marsilio quedó malherido, y el emperador Carlomagno, partida la corona y la cabeza."),
+    D('quijote', "Ahora acabo de creer lo que otras muchas veces he creído: que estos encantadores que me persiguen no hacen sino ponerme las figuras como ellas son delante de los ojos, y luego me las mudan y truecan en las que ellos quieren.", 'II-26'),
+    N("Y, con todo, pagó una a una las figuras rotas, regateando como un mercader: cuatro reales y medio por Melisendra, cinco y cuarto por Carlomagno… Sancho fue el tasador."),
+    HITO('retablo'),
+    S('sancho'), E('gines', 'der'),
+    N("Al día siguiente, maese Pedro se fue antes del alba. Y Cide Hamete descubre quién era: Ginés de Pasamonte, el galeote al que don Quijote había dado la libertad, que se tapaba el ojo para que no le reconociesen."),
+    D('penola', "¿Te acuerdas, lector? El que escribía su vida «con estos pulgares». Ahora cuenta las de otros con una varilla y unas figuras de pasta."),
+    D('penola', "Y fíjate en lo que acaba de pasar: un hombre que no sabe mirar una historia desde fuera, y que por eso se mete en todas. Así es como se lee este libro."),
+    FINCAP,
+
+    ET('r_razon'),
+    N("Don Quijote vuelve a sentarse. Los moros de pasta alcanzan a don Gaiferos, y Melisendra vuelve a su torre de Sansueña."),
+    D('quijote', "¡Bien representado, maese Pedro! Tomad un real por vuestro trabajo."),
+    N("Maese Pedro se embolsó el real, recogió su retablo y se fue riendo con su mono. Nadie supo nunca quién se escondía debajo del parche verde."),
+    FX('tinta'),
+    D('penola', "Un don Quijote que distingue el teatro de la vida ya no es don Quijote, lector. Vuelve al retablo."), REL,
+
+    ET('r_sancho'),
+    Dn('sancho', 'Sancho Panza', "Señor mono, ¿llegará pronto mi ínsula?"),
+    D('pedro', "Dice el mono que de lo por venir no sabe nada: solo de lo pasado y de lo presente. Y que eso son dos reales más."),
+    N("Mientras Sancho regateaba, los moros alcanzaron a los enamorados y la función se acabó sin que nadie lo notara."),
+    D('penola', "El mono no adivina el futuro, lector, y Sancho tampoco manda aquí. Vuelve."), REL,
+  ]},
+
+  // ───────────────────────────── CAPÍTULO X ─────────────────────────────
+  { id: 'c9', num: 'Capítulo X', titulo: 'La ínsula Barataria', ref: 'Segunda parte · XXX–LVIII', lugar: null, pasos: [
     F('palacio'), E('quijote', 'izq'), E('duque', 'centro'), E('duquesa', 'der'),
     N("En un prado, don Quijote y Sancho se encontraron con unos duques que habían leído la primera parte de su historia. Los llevaron a su castillo para divertirse a su costa."),
     N("Por primera vez, don Quijote fue tratado como un caballero andante de verdad. Y, por primera vez, todo era una burla."),
@@ -638,8 +699,8 @@ window.GUION = (() => {
     D('penola', "Sancho no es caballero, lector, y lo sabe mejor que nadie. Vuelve a la cuadra."), REL,
   ]},
 
-  // ───────────────────────────── CAPÍTULO X ─────────────────────────────
-  { id: 'c10', num: 'Capítulo X', titulo: 'El historiador moderno', ref: 'Segunda parte · LIX–LXI', lugar: 'zaragoza', pasos: [
+  // ───────────────────────────── CAPÍTULO XI ─────────────────────────────
+  { id: 'c10', num: 'Capítulo XI', titulo: 'El historiador moderno', ref: 'Segunda parte · LIX–LXI', lugar: 'zaragoza', pasos: [
     F('venta2'), E('quijote', 'izq'), E('sancho', 'der'),
     N("Llegaron a una venta —y era venta, porque así la llamó don Quijote, cosa que admiró a Sancho—. Por un tabique delgado oyeron hablar a dos caballeros en el aposento de al lado."),
     D('juan', "Por vida de vuestra merced, señor don Jerónimo, que en tanto que traen la cena leamos otro capítulo de la segunda parte de Don Quijote de la Mancha.", 'II-59'),
@@ -702,8 +763,8 @@ window.GUION = (() => {
     D('penola', "Una mentira no se desmiente quedándose en casa. Vuelve, lector."), REL,
   ]},
 
-  // ───────────────────────────── CAPÍTULO XI ─────────────────────────────
-  { id: 'c11', num: 'Capítulo XI', titulo: 'El Caballero de la Blanca Luna', ref: 'Segunda parte · LXIV–LXVI', lugar: 'barcelona', pasos: [
+  // ───────────────────────────── CAPÍTULO XII ─────────────────────────────
+  { id: 'c11', num: 'Capítulo XII', titulo: 'El Caballero de la Blanca Luna', ref: 'Segunda parte · LXIV–LXVI', lugar: 'barcelona', pasos: [
     F('playa'), E('quijote', 'izq'),
     N("Una mañana, saliendo don Quijote a pasearse por la playa armado de todas sus armas… vio venir hacia él un caballero, armado asimismo de punta en blanco, que en el escudo traía pintada una luna resplandeciente.", 'II-64'),
     E('blanca', 'der'), GL('blanca'),
@@ -747,8 +808,8 @@ window.GUION = (() => {
     D('penola', "La honra no se delega, lector. Vuelve a la arena."), REL,
   ]},
 
-  // ───────────────────────────── CAPÍTULO XII ─────────────────────────────
-  { id: 'c12', num: 'Capítulo XII', titulo: 'La declaración de Álvaro Tarfe', ref: 'Segunda parte · LXVII–LXXIII', lugar: null, pasos: [
+  // ───────────────────────────── CAPÍTULO XIII ─────────────────────────────
+  { id: 'c12', num: 'Capítulo XIII', titulo: 'La declaración de Álvaro Tarfe', ref: 'Segunda parte · LXVII–LXXIII', lugar: null, pasos: [
     F('camino'), E('quijote', 'izq'), E('sancho', 'der'),
     N("Camino de su aldea, vencido, don Quijote trazó un plan para su año de retiro."),
     D('quijote', "Me haré pastor, Sancho, y tú también: yo me llamaré el pastor Quijótiz, y tú, el pastor Pancino. Andaremos por los montes cantando y componiendo versos."),
@@ -797,8 +858,8 @@ window.GUION = (() => {
     D('penola', "Sancho ya ha comido bastante en esta historia. Vuelve."), REL,
   ]},
 
-  // ───────────────────────────── CAPÍTULO XIII ─────────────────────────────
-  { id: 'c13', num: 'Capítulo XIII', titulo: 'Alonso Quijano el Bueno', ref: 'Segunda parte · LXXIV', lugar: 'argamasilla', pasos: [
+  // ───────────────────────────── CAPÍTULO XIV ─────────────────────────────
+  { id: 'c13', num: 'Capítulo XIV', titulo: 'Alonso Quijano el Bueno', ref: 'Segunda parte · LXXIV', lugar: 'argamasilla', pasos: [
     F('alcoba'), E('alonso', 'centro'),
     N("Como las cosas humanas no sean eternas, yendo siempre en declinación de sus principios hasta llegar a su último fin, especialmente las vidas de los hombres…", 'II-74'),
     N("…y como la de don Quijote no tuviese privilegio del cielo para detener el curso de la suya, llegó su fin y acabamiento cuando él menos lo pensaba.", 'II-74'),
@@ -817,6 +878,12 @@ window.GUION = (() => {
     Dn('alonso', 'Alonso Quijano', "Ya soy enemigo de Amadís de Gaula y de toda la infinita caterva de su linaje; ya me son odiosas todas las historias profanas de la andante caballería…", 'II-74'),
     N("Hizo testamento. Y en él se acordó de su escudero."),
     Dn('alonso', 'Alonso Quijano', "Si como estando yo loco fui parte para darle el gobierno de la ínsula, pudiera agora, estando cuerdo, darle el de un reino, se le diera, porque la sencillez de su condición y fidelidad de su trato lo merece.", 'II-74'),
+    N("Y, al final del testamento, se acordó también de alguien a quien no había visto nunca."),
+    Dn('alonso', 'Alonso Quijano', "Item, suplico a los dichos señores mis albaceas que, si la buena suerte les trujere a conocer al autor que dicen que compuso una historia que anda por ahí con el título de Segunda parte de las hazañas de don Quijote de la Mancha…", 'II-74'),
+    Dn('alonso', 'Alonso Quijano', "…de mi parte le pidan, cuanto encarecidamente se pueda, perdone la ocasión que sin yo pensarlo le di de haber escrito tantos y tan grandes disparates como en ella escribe; porque parto desta vida con escrúpulo de haberle dado motivo para escribirlos.", 'II-74'),
+    E('impostor', 'der'),
+    N("En un rincón de la alcoba, la sombra de tinta se queda muy quieta. Nadie le había pedido perdón nunca. Nadie la había nombrado con tanta cortesía… ni con tanta ironía."),
+    S('impostor'),
     D('sancho', "¡Ay! No se muera vuestra merced, señor mío, sino tome mi consejo y viva muchos años, porque la mayor locura que puede hacer un hombre en esta vida es dejarse morir, sin más ni más…", 'II-74'),
     D('sancho', "Mire no sea perezoso, sino levántese desa cama, y vámonos al campo vestidos de pastores, como tenemos concertado: quizá tras de alguna mata hallaremos a la señora doña Dulcinea desencantada, que no haya más que ver.", 'II-74'),
     Dn('alonso', 'Alonso Quijano', "Señores, vámonos poco a poco, pues ya en los nidos de antaño no hay pájaros hogaño. Yo fui loco, y ya soy cuerdo; fui don Quijote de la Mancha, y soy agora, como he dicho, Alonso Quijano el Bueno.", 'II-74'),
@@ -826,7 +893,7 @@ window.GUION = (() => {
     N("Viendo lo cual el cura, pidió al escribano le diese por testimonio cómo Alonso Quijano el Bueno, llamado comúnmente don Quijote de la Mancha, había pasado desta presente vida, y muerto naturalmente…", 'II-74'),
     N("…y que el tal testimonio pedía para quitar la ocasión de algún otro autor que Cide Hamete Benengeli le resucitase falsamente, y hiciese inacabables historias de sus hazañas.", 'II-74'),
     E('impostor', 'centro'), FX('tinta'),
-    N("La sombra del Impostor se deshace como tinta en agua. Ya no queda nadie a quien resucitar."),
+    N("La sombra del Impostor vuelve una última vez, y se deshace como tinta en agua. Ya no queda nadie a quien resucitar."),
     S('impostor'), DIV(1.605),
     D('penola', "¿Recuerdas a Ginés, lector? «¿Cómo puede estar acabado, si aún no está acabada mi vida?». Ahora la vida está acabada. Y el libro, también."),
     N("El bachiller Sansón Carrasco le puso este epitafio:"),
