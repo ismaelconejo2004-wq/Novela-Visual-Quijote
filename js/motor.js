@@ -33,6 +33,9 @@
   let escribiendo = null, esperando = false, bloqueo = false;
   let auto = false, saltar = false, saltarTecla = false, timerAuto = null;
   let textoActual = '', ocultaUI = false;
+  // gen cambia al empezar, cargar o salir: así los temporizadores de una partida anterior ya no hacen nada
+  let gen = 0;
+  const tarde = (fn, ms) => { const g = gen; return setTimeout(() => { if (g === gen && S) fn(); }, ms); };
 
   const nuevaS = (c) => ({ c, i: 0, actual: 0, div: c === 0 ? null : LINEA, cic: 0, escena: { fondo: 'negro', actores: {}, obj: null, congelado: false }, tach: {}, cruce: null });
 
@@ -240,8 +243,8 @@
   function terminarTexto(yaLeido) {
     esperando = true;
     $('#sigue').classList.add('visible');
-    if ((saltar || saltarTecla) && (yaLeido || !G.ajustes.soloLeido)) { timerAuto = setTimeout(avanzar, 35); return; }
-    if (auto) timerAuto = setTimeout(avanzar, (900 + textoActual.length * 32) / G.ajustes.auto);
+    if ((saltar || saltarTecla) && (yaLeido || !G.ajustes.soloLeido)) { timerAuto = tarde(avanzar, 35); return; }
+    if (auto) timerAuto = tarde(avanzar, (900 + textoActual.length * 32) / G.ajustes.auto);
   }
 
   function pulsar() {
@@ -277,10 +280,10 @@
     const cerrar = () => {
       if (hecho) return; hecho = true;
       c.classList.remove('visible'); c.onclick = null;
-      setTimeout(() => { bloqueo = false; alAcabar(); }, 450);
+      tarde(() => { bloqueo = false; alAcabar(); }, 450);
     };
     c.onclick = (e) => { e.stopPropagation(); cerrar(); };
-    setTimeout(cerrar, saltar || saltarTecla ? 500 : 3200);
+    tarde(cerrar, saltar || saltarTecla ? 500 : 3200);
   }
 
   // ───────── Las tres voces (encrucijada) ─────────
@@ -322,7 +325,7 @@
     ponerFiel(op.div);
     const destino = ETQ[op.ir];
     S.c = destino.c; S.i = destino.i;
-    setTimeout(avanzar, 500);
+    tarde(avanzar, 500);
   }
   function relectura() {
     bloqueo = true;
@@ -331,7 +334,7 @@
     r.innerHTML = '<div>La tinta se retira…</div><small>El segundo autor vuelve atrás en el cartapacio.</small>';
     r.classList.add('visible');
     sonar('tinta');
-    setTimeout(() => {
+    tarde(() => {
       volverACruce(true);
       r.classList.remove('visible');
     }, 1900);
@@ -353,7 +356,10 @@
     pararSaltar(); pararAuto();
     const F = FINALES[fid];
     const nuevo = !G.finales[fid];
-    G.finales[fid] = true; guardarGlobal(true);
+    G.finales[fid] = true;
+    // Tras el final verdadero la lectura ha terminado: «Continuar» ya no tiene sentido.
+    if (fid === 'verdadero') delete G.partidas.auto;
+    guardarGlobal(true);
     const verdadero = fid === 'verdadero';
     const linea = verdadero ? textoFiel(lineaFiel()) : F.linea;
     ponerFiel(verdadero ? lineaFiel() : parseFloat(F.linea));
@@ -376,7 +382,12 @@
       bot.appendChild(b);
     }
     const t = el('button', 'boton', 'Volver al título');
-    t.onclick = (e) => { e.stopPropagation(); f.className = ''; S.cruce && !verdadero && guardarPartida('auto'); volverAlTitulo(); };
+    t.onclick = (e) => {
+      e.stopPropagation(); f.className = '';
+      // «Continuar» llevará de vuelta a la encrucijada, no a este final
+      if (S.cruce && !verdadero) { S = { ...JSON.parse(S.cruce), tach: S.tach, cic: S.cic + 0.000071, cruce: S.cruce }; guardarPartida('auto'); }
+      volverAlTitulo();
+    };
     bot.appendChild(t);
   }
 
@@ -406,6 +417,7 @@
   function cargarPartida(hueco) {
     const P = G.partidas[hueco]; if (!P) return;
     cerrarModal();
+    limpiarPantalla();
     S = JSON.parse(JSON.stringify(P.S));
     historial = [];
     entrarAlJuego();
@@ -542,11 +554,20 @@
   }
 
   // ───────── Pantalla de título ─────────
+  function limpiarPantalla() {
+    gen++;
+    clearInterval(escribiendo); escribiendo = null; esperando = false; bloqueo = false;
+    clearTimeout(timerAuto); pararAuto(); pararSaltar();
+    ['#voces', '#cartel', '#relectura'].forEach((q) => $(q).classList.remove('visible'));
+    $('#fin').className = ''; $('#cartel').onclick = null;
+    document.body.classList.remove('congelado', 'ui-oculta'); ocultaUI = false;
+  }
   function entrarAlJuego() {
     $('#titulo').classList.remove('visible');
     document.body.classList.add('jugando');
   }
   function empezar(c) {
+    limpiarPantalla();
     S = nuevaS(c);
     historial = [];
     entrarAlJuego();
@@ -554,11 +575,9 @@
     iniciarCapitulo();
   }
   function volverAlTitulo() {
-    clearInterval(escribiendo); escribiendo = null; esperando = false; bloqueo = false;
-    pararAuto(); pararSaltar();
+    limpiarPantalla();
     S = null;
-    document.body.classList.remove('jugando', 'congelado', 'ui-oculta'); ocultaUI = false;
-    $('#voces').classList.remove('visible'); $('#cartel').classList.remove('visible'); $('#fin').className = '';
+    document.body.classList.remove('jugando');
     montarTitulo();
   }
   function montarTitulo() {
