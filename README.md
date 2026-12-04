@@ -3,7 +3,9 @@
 Novela visual sobre *Don Quijote de la Mancha*, inspirada en el género de las novelas visuales "científicas" (medidor de líneas temporales, encrucijadas, finales alternativos), pero con su propio planteamiento y fiel al texto de Cervantes.
 
 ## Cómo jugar
-Abre `web/index.html` en el navegador (doble clic). No necesita instalar nada.
+**Jugar en línea:** https://ismaelconejo2004-wq.github.io/Novela-visual-quijote/
+
+O abre `index.html` en el navegador (doble clic). No necesita instalar nada.
 
 - **Avanzar:** clic, Espacio o Intro.
 - **Las tres voces:** en cada encrucijada hablan la voz del **Caballero**, la de la **Razón** y la de **Sancho**. Solo una cuenta lo que de verdad pasó en la novela. Teclas 1-2-3.
@@ -19,10 +21,10 @@ Abre `web/index.html` en el navegador (doble clic). No necesita instalar nada.
 - El progreso, los finales y 6 huecos de partida se guardan en el navegador.
 
 ## Estructura del código
-- `web/index.html` → la página.
-- `web/css/estilos.css` → aspecto visual.
-- `web/js/datos.js` → personajes, voces, cuaderno, finales y hitos.
-- `web/js/guion.js` → **el guion completo** (para corregir o añadir texto, se toca solo este archivo).
-- `web/js/fondos.js` → fondos dibujados por código.
-- `web/js/motor.js` → el motor que lo hace funcionar.
-- `web/assets/` → sprites copiados de `proyectos/Proyecto DQ/Sprites/` (versiones pequeñas `_1x`). Don Quijote a caballo y Sancho con el rucio salen de los archivos de Piskel.
+- `index.html` → la página.
+- `css/estilos.css` → aspecto visual.
+- `js/datos.js` → personajes, voces, cuaderno, finales y hitos.
+- `js/guion.js` → **el guion completo** (para corregir o añadir texto, se toca solo este archivo).
+- `js/fondos.js` → fondos dibujados por código.
+- `js/motor.js` → el motor que lo hace funcionar.
+- `assets/` → sprites copiados de `proyectos/Proyecto DQ/Sprites/` (versiones pequeñas `_1x`). Don Quijote a caballo y Sancho con el rucio salen de los archivos de Piskel.
