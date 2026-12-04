@@ -3,7 +3,7 @@
 Novela visual sobre *Don Quijote de la Mancha*, inspirada en el género de las novelas visuales "científicas" (medidor de líneas temporales, encrucijadas, finales alternativos), pero con su propio planteamiento y fiel al texto de Cervantes.
 
 ## Cómo jugar
-**Jugar en línea:** https://ismaelconejo2004-wq.github.io/Novela-visual-quijote/
+**Jugar en línea:** https://ismaelconejo2004-wq.github.io/Novela-Visual-Quijote/
 
 O abre `index.html` en el navegador (doble clic). No necesita instalar nada.
 
