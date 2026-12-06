@@ -56,6 +56,17 @@ window.FONDOS = (() => {
     }
     return s;
   }
+  function matojos(y, semilla, claro = '#ffffff', oscuro = '#000000', n = 420) {
+    const r = azar(semilla); let s = '';
+    for (let i = 0; i < n; i++) {
+      const p = r() ** 1.6, yy = y + 8 + p * (H - y - 8), esc = 0.35 + p * 1.4;
+      const x = r() * W, w = (4 + r() * 10) * esc, h = (4 + r() * 4) * esc;
+      s += `<rect x="${x | 0}" y="${yy | 0}" width="${w | 0 || 1}" height="${h | 0 || 1}" fill="${r() > 0.45 ? oscuro : claro}" opacity="${(0.08 + r() * 0.12).toFixed(2)}"/>`;
+    }
+    return s;
+  }
+  // Bruma del horizonte: lo lejano se aclara con el color del cielo
+  const bruma = (y, color, alto = 90) => { const g = id('b'); return `<defs>${gradV(g, [[0, color + '00'], [0.55, color + '66'], [1, color + '00']])}</defs><rect y="${y - alto / 2}" width="${W}" height="${alto}" fill="url(#${g})"/>`; };
   const camino = (y, color = '#cdb27e') => `<path d="M${W / 2 - 30} ${y} L${W / 2 + 30} ${y} L${W / 2 + 360} ${H} L${W / 2 - 360} ${H} Z" fill="${color}"/><path d="M${W / 2 - 4} ${y} L${W / 2 + 4} ${y} L${W / 2 + 40} ${H} L${W / 2 - 40} ${H} Z" fill="#00000010"/>`;
   const encina = (x, y, s = 1, c = '#3d4a2a') => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-6" y="-40" width="12" height="42" fill="#3a2a1c"/><ellipse cx="0" cy="-62" rx="54" ry="34" fill="${c}"/><ellipse cx="-24" cy="-74" rx="28" ry="20" fill="${c}"/><ellipse cx="22" cy="-80" rx="26" ry="18" fill="${c}"/><ellipse cx="10" cy="-58" rx="40" ry="20" fill="#00000022"/></g>`;
   function molino(x, y, s = 1, ang = 20, cuerpo = '#efe9dc', sombra = '#cfc6b3', tejado = '#4b3b30') {
@@ -79,7 +90,12 @@ window.FONDOS = (() => {
   function roca(x, y, s, c = '#7d776c') { return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-60 0 L-48 -40 L-10 -62 L30 -50 L58 -18 L62 0 Z" fill="${c}"/><path d="M-10 -62 L30 -50 L58 -18 L62 0 L10 0 Z" fill="#00000022"/></g>`; }
 
   // ── Interiores ──
-  function pared(c1, c2, y = 0, h = H) { const g = id('p'); return `<defs>${gradV(g, [[0, c1], [1, c2]])}</defs><rect y="${y}" width="${W}" height="${h}" fill="url(#${g})"/>`; }
+  function pared(c1, c2, y = 0, h = H) {
+    const g = id('p'); const r = azar((y + h) * 7 + c1.length);
+    let manchas = '';
+    for (let i = 0; i < 70; i++) manchas += `<rect x="${(r() * W) | 0}" y="${(y + r() * h) | 0}" width="${(8 + r() * 40) | 0}" height="${(4 + r() * 10) | 0}" fill="${r() > 0.5 ? '#fff' : '#000'}" opacity="${(0.025 + r() * 0.04).toFixed(3)}"/>`;
+    return `<defs>${gradV(g, [[0, c1], [1, c2]])}</defs><rect y="${y}" width="${W}" height="${h}" fill="url(#${g})"/>${manchas}`;
+  }
   function estanteria(x, y, w, h, semilla) {
     const r = azar(semilla); const colores = ['#6b2a22', '#2f4a3a', '#7a5a2a', '#3a3456', '#8a3c22', '#4d3a28', '#6d5b3b', '#2c3b4f'];
     let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#3a2618"/>`;
@@ -126,7 +142,8 @@ window.FONDOS = (() => {
   const tonosTierra = { dia: ['#b9a26a', '#8c7442', '#d6bf86', '#9b8350'], alba: ['#6e5c5a', '#4a3c3a', '#8c7058', '#584640'], tarde: ['#6b4a3a', '#3e2a22', '#9a6a44', '#5a3c2a'], noche: ['#1e2534', '#121722', '#262d3c', '#151a26'], lluvia: ['#7d7a68', '#5c5a4c', '#958f74', '#6d6955'] };
   function mancha(tipo, conCamino) {
     const [lejos, cerca, ll1, ll2] = tonosTierra[tipo];
-    let s = exterior(tipo) + colinas(560, lejos, 60, 5, 0.9) + llanura(600, ll1, ll2);
+    const cieloBajo = CIELOS[tipo][2];
+    let s = exterior(tipo) + colinas(540, lejos, 40, 9, 0.45) + colinas(560, lejos, 60, 5, 0.9) + bruma(585, cieloBajo) + llanura(600, ll1, ll2) + matojos(600, 13);
     if (conCamino) s += camino(600, tipo === 'noche' ? '#3a3a40' : tipo === 'lluvia' ? '#a39a7c' : '#d4b985');
     s += encina(220, 700, 1.1, tipo === 'noche' ? '#141a14' : '#3d4a2a') + encina(1380, 660, 0.8, tipo === 'noche' ? '#141a14' : '#45522e') + encina(1050, 620, 0.45) + encina(420, 630, 0.5);
     if (tipo === 'lluvia') s += lluvia(8);
@@ -151,7 +168,7 @@ window.FONDOS = (() => {
     mancha_alba: () => svg(mancha('alba', true)),
     camino_lluvia: () => svg(mancha('lluvia', true)),
     corral_alba: () => svg(exterior('alba') + llanura(640, '#6e5c5a', '#3e302e', false) + `<rect x="0" y="380" width="${W}" height="300" fill="#a98f74"/><rect x="0" y="380" width="${W}" height="18" fill="#7a6250"/>` + '<rect x="640" y="430" width="200" height="250" fill="#5a3c24"/><rect x="650" y="440" width="85" height="230" fill="#6b4a2e"/><rect x="745" y="440" width="85" height="230" fill="#6b4a2e"/><circle cx="728" cy="560" r="6" fill="#2a1a10"/>' + encina(1300, 380, 0.9, '#3a3a30')),
-    molinos: () => svg(exterior('dia') + colinas(560, '#b9a26a', 50, 2) + molino(260, 540, 0.75, 15) + molino(520, 520, 0.6, 50) + molino(760, 500, 0.5, 5) + molino(1060, 520, 0.85, 30) + molino(1380, 545, 0.7, 65) + llanura(580, '#d6bf86', '#9b8350') + encina(140, 760, 0.9)),
+    molinos: () => svg(exterior('dia') + colinas(560, '#b9a26a', 50, 2) + molino(260, 540, 0.75, 15) + molino(520, 520, 0.6, 50) + molino(760, 500, 0.5, 5) + molino(1060, 520, 0.85, 30) + molino(1380, 545, 0.7, 65) + bruma(565, '#eadfbd') + llanura(580, '#d6bf86', '#9b8350') + matojos(580, 17) + encina(140, 760, 0.9) + roca(1240, 820, 0.7, '#a08a5c')),
     venta_tarde: () => svg(exterior('tarde') + colinas(560, '#6b4a3a', 40, 6) + llanura(620, '#9a6a44', '#5a3c2a', false) + `<g>${casa(820, 640, 560, 230, '#d8b49a', '#8a3c2a', false)}<path d="M1060 640 v-120 a40 40 0 0 1 80 0 v120 Z" fill="#3e2a1d"/><rect x="1240" y="470" width="44" height="44" fill="#ffcf7a" opacity="0.7"/><rect x="900" y="470" width="44" height="44" fill="#ffcf7a" opacity="0.6"/><rect x="1150" y="400" width="10" height="70" fill="#3e2a1d"/><rect x="1110" y="400" width="90" height="30" fill="#c8a46a"/></g>` + '<g transform="translate(600 660)"><rect x="-50" y="-60" width="100" height="60" fill="#8a7a66"/><rect x="-60" y="-70" width="120" height="14" fill="#6a5a48"/><rect x="-44" y="-150" width="8" height="90" fill="#4a3324"/><rect x="36" y="-150" width="8" height="90" fill="#4a3324"/><rect x="-50" y="-158" width="100" height="10" fill="#4a3324"/></g>'),
     venta_noche: () => svg(exterior('noche') + llanura(600, '#262d3c', '#151a26', false) + `<rect x="0" y="420" width="${W}" height="200" fill="#3a3a48"/><rect x="0" y="420" width="${W}" height="14" fill="#2a2a36"/>` + casa(1100, 620, 460, 260, '#4a5064', '#2a2028', false) + '<rect x="1300" y="470" width="40" height="40" fill="#ffcf7a" opacity="0.75"/>' + '<g transform="translate(560 700)"><rect x="-150" y="-60" width="300" height="60" fill="#55505a"/><rect x="-160" y="-70" width="320" height="14" fill="#3e3a44"/><rect x="-140" y="-60" width="280" height="10" fill="#2a3550" opacity="0.8"/></g><g transform="translate(240 700)"><rect x="-60" y="-80" width="120" height="80" fill="#4a4652"/><rect x="-70" y="-90" width="140" height="14" fill="#3a3640"/><rect x="-54" y="-200" width="8" height="110" fill="#2a2228"/><rect x="46" y="-200" width="8" height="110" fill="#2a2228"/><rect x="-60" y="-208" width="120" height="10" fill="#2a2228"/></g>' + antorcha(900, 440)),
     aldea: () => svg(aldea('dia')),
@@ -159,7 +176,7 @@ window.FONDOS = (() => {
     aldea_tarde: () => svg(aldea('tarde')),
     toboso_noche: () => svg(exterior('noche') + llanura(640, '#1e2534', '#0e121a', false) + casa(40, 680, 260, 170, '#3a4052', '#241c22') + casa(1300, 690, 280, 170, '#3a4052', '#241c22') + iglesia(820, 700, 1.45, '#454b5e', '#00000030')),
     toboso_dia: () => svg(exterior('dia') + colinas(560, '#b9a26a', 40, 11) + `<g transform="translate(1000 0) scale(0.5) translate(0 520)">${casa(0, 600, 200, 120)}${casa(230, 600, 160, 100)}${iglesia(560, 600, 0.9)}${casa(700, 600, 200, 120)}</g>` + llanura(600, '#d6bf86', '#9b8350') + camino(600) + encina(260, 820, 1.8, '#3d4a2a')),
-    sierra: () => svg(exterior('gris') + montanas(520, '#6c7470', 13, 300) + montanas(620, '#4f5a50', 17, 220) + llanura(700, '#5e6650', '#3a4032', false) + roca(300, 760, 1.6) + roca(1300, 800, 2.2, '#6d675c') + roca(900, 720, 0.8) + pino(120, 720, 1.4) + pino(1480, 740, 1.6) + pino(1050, 700, 0.9)),
+    sierra: () => svg(exterior('gris') + montanas(520, '#6c7470', 13, 300) + bruma(520, '#cfc6ad', 140) + montanas(620, '#4f5a50', 17, 220) + bruma(640, '#cfc6ad', 80) + llanura(700, '#5e6650', '#3a4032', false) + matojos(700, 21) + roca(300, 760, 1.6) + roca(1300, 800, 2.2, '#6d675c') + roca(900, 720, 0.8) + pino(120, 720, 1.4) + pino(1480, 740, 1.6) + pino(1050, 700, 0.9)),
     bosque_noche: () => { let s = exterior('noche') + llanura(640, '#141a1c', '#080b0c', false); const r = azar(41); for (let i = 0; i < 14; i++) { const x = r() * W, w = 30 + r() * 50; s += `<rect x="${x}" y="0" width="${w}" height="${H}" fill="#0b1012" opacity="${0.6 + r() * 0.4}"/>`; } s += '<ellipse cx="800" cy="0" rx="1000" ry="260" fill="#0a0f10"/>'; return svg(s); },
     bosque_alba: () => { let s = exterior('alba') + llanura(640, '#4a4a3a', '#2a2a22', false); const r = azar(43); for (let i = 0; i < 12; i++) { const x = r() * W, w = 30 + r() * 50; s += `<rect x="${x}" y="0" width="${w}" height="${H}" fill="#2a2420" opacity="${0.7 + r() * 0.3}"/>`; } s += '<ellipse cx="800" cy="0" rx="1000" ry="220" fill="#2e3a28"/>'; return svg(s); },
     playa: () => { const g = id('m'); return svg(exterior('dia') + `<defs>${gradV(g, [[0, '#2f6f95'], [1, '#6fb0c6']])}</defs><rect y="520" width="${W}" height="200" fill="url(#${g})"/>` + '<g stroke="#e8f3f5" stroke-width="3" opacity="0.5"><line x1="100" y1="600" x2="260" y2="600"/><line x1="500" y1="640" x2="700" y2="640"/><line x1="1000" y1="580" x2="1140" y2="580"/><line x1="1300" y1="660" x2="1500" y2="660"/></g>' + '<g transform="translate(1180 540)"><path d="M-80 0 L80 0 L60 20 L-60 20 Z" fill="#3a2a1c"/><rect x="-3" y="-90" width="6" height="90" fill="#3a2a1c"/><path d="M3 -86 L60 -40 L3 -40 Z" fill="#efe6d0"/></g>' + `<rect x="0" y="420" width="420" height="110" fill="#c9b48e"/><g fill="#c9b48e">${Array.from({ length: 10 }, (_, i) => `<rect x="${i * 42}" y="400" width="24" height="24"/>`).join('')}</g><rect x="240" y="340" width="80" height="80" fill="#bba67e"/>` + llanura(700, '#e6d3a4', '#c8ad78', false)); },
@@ -173,8 +190,60 @@ window.FONDOS = (() => {
     tinta: () => svg(`<rect width="${W}" height="${H}" fill="#120c18"/>` + renglones('#b8a8d8', 0.08) + salpicaduras(91, '#05030a') + salpicaduras(13, '#2a1a3a', 12)),
     nuncio: () => svg(pared('#3a3630', '#1a1814') + '<g stroke="#00000040" stroke-width="3">' + Array.from({ length: 12 }, (_, i) => `<line x1="0" y1="${i * 70 + 30}" x2="${W}" y2="${i * 70 + 30}"/>`).join('') + '</g>' + '<rect x="660" y="140" width="280" height="220" fill="#1a2438"/>' + Array.from({ length: 6 }, (_, i) => `<rect x="${670 + i * 50}" y="140" width="12" height="220" fill="#2a2a2a"/>`).join('') + suelo(740, '#3a3428', '#1a1610') + '<ellipse cx="400" cy="800" rx="260" ry="40" fill="#8a7a4a"/>' + salpicaduras(55, '#0a0612', 8)),
     espetera: () => svg(pared('#2a2018', '#0e0a06') + '<g opacity="0.35"><path d="M700 0 L900 0 L1100 900 L500 900 Z" fill="#fff0c8"/></g><rect x="460" y="220" width="680" height="34" fill="#5a3a20"/>' + Array.from({ length: 6 }, (_, i) => `<path d="M${520 + i * 110} 254 v40 a14 14 0 0 1 -14 14" fill="none" stroke="#9a8a6a" stroke-width="5"/>`).join('') + '<line x1="800" y1="254" x2="800" y2="400" stroke="#c8c0a8" stroke-width="2"/><g transform="translate(800 400) rotate(18)"><path d="M0 0 C 30 40 40 140 10 300 C 4 320 -4 320 -6 300 C -30 140 -20 40 0 0 Z" fill="#efe6d0"/><path d="M0 0 L2 320" stroke="#8a7a5a" stroke-width="3"/><path d="M-4 300 L2 360 L6 300 Z" fill="#2a1a10"/></g>' + suelo(780, '#2a1e14', '#0e0a06')),
-    campo_pastoril: () => { let s = exterior('dia') + colinas(520, '#7a9a5a', 70, 23) + colinas(600, '#6a8a4a', 50, 29) + llanura(660, '#7d9a52', '#4e6a34', false); const r = azar(61); for (let i = 0; i < 18; i++) { const x = r() * W, y = 680 + r() * 180; s += `<g transform="translate(${x} ${y})"><ellipse rx="26" ry="16" fill="#f0ece0"/><circle cx="24" cy="-6" r="8" fill="#3a3430"/></g>`; } return svg(s + encina(1300, 640, 1.2, '#3a5a2a')); },
+    campo_pastoril: () => { let s = exterior('dia') + colinas(520, '#7a9a5a', 70, 23) + colinas(600, '#6a8a4a', 50, 29) + llanura(660, '#7d9a52', '#4e6a34', false) + matojos(660, 23, '#e8f0c0', '#1e2a10'); const r = azar(61); for (let i = 0; i < 18; i++) { const x = r() * W, y = 680 + r() * 180; s += `<g transform="translate(${x} ${y})"><ellipse rx="26" ry="16" fill="#f0ece0"/><circle cx="24" cy="-6" r="8" fill="#3a3430"/></g>`; } return svg(s + encina(1300, 640, 1.2, '#3a5a2a')); },
   };
 
   return (nombre) => (F[nombre] || F.negro)();
 })();
+
+// ───────── Fondos en pixel art ─────────
+// Cada fondo SVG se pinta a 400×225 (un píxel del dibujo = 4 de pantalla, como los sprites)
+// y se le aplica un tramado ordenado (Bayer 4×4) que convierte los degradados en bandas
+// punteadas, al estilo de los juegos clásicos. El resultado se guarda para no repetirlo.
+window.FONDO_PIXEL = (() => {
+  const W = 400, H = 225, NIVELES = 20, FUERZA = 0.45;
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const cache = new Map();
+  function tramar(ctx) {
+    const d = ctx.getImageData(0, 0, W, H), a = d.data, paso = 255 / (NIVELES - 1);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const o = (y * W + x) * 4, t = (BAYER[(y & 3) * 4 + (x & 3)] / 16 - 0.5) * paso * FUERZA;
+      for (let k = 0; k < 3; k++) a[o + k] = Math.round((a[o + k] + t) / paso) * paso;
+    }
+    ctx.putImageData(d, 0, 0);
+  }
+  function generar(nombre) {
+    const svg = FONDOS(nombre).replace('<svg ', `<svg width="${W * 4}" height="${H * 4}" `);
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    return img.decode().then(() => {
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, W, H);
+      try { tramar(ctx); } catch { /* el navegador no deja leer el lienzo: se queda sin tramar */ }
+      return c.toDataURL();
+    });
+  }
+  // Devuelve una promesa con la imagen (data URL). Si algo falla, null: se usará el SVG.
+  function pedir(nombre) {
+    if (!cache.has(nombre)) cache.set(nombre, generar(nombre).catch(() => null));
+    return cache.get(nombre);
+  }
+  // Prepara poco a poco los demás fondos cuando el navegador está libre
+  function precargar(nombres) {
+    const cola = nombres.slice();
+    const sig = () => { const n = cola.shift(); if (!n) return; pedir(n).then(() => (window.requestIdleCallback || setTimeout)(sig)); };
+    sig();
+  }
+  return { pedir, precargar };
+})();
+
+// Qué ambiente animado acompaña a cada fondo
+window.AMBIENTES = {
+  camino: 'dia', mancha: 'dia', molinos: 'dia', toboso_dia: 'dia', campo_pastoril: 'dia', aldea: 'dia',
+  mancha_alba: 'alba', corral_alba: 'alba', aldea_tarde: 'alba', venta_tarde: 'alba', titulo: 'alba',
+  venta_noche: 'noche', aldea_noche: 'noche', toboso_noche: 'noche', bosque_noche: 'luciernagas',
+  camino_lluvia: 'lluvia', playa: 'mar', sierra: 'niebla', bosque_alba: 'niebla',
+  biblioteca: 'vela', venta2: 'vela', alcana: 'vela', alcoba: 'polvo', espetera: 'polvo',
+  palacio: 'polvo', barataria: 'polvo', barataria_noche: 'vela', tinta: 'tinta', nuncio: 'tinta',
+};

@@ -94,37 +94,54 @@
   addEventListener('resize', ajustarTamano);
 
   // ───────── Fondo, actores, objeto ─────────
-  let capaFondo = 0;
-  function pintarFondo(fundido) {
-    const capas = document.querySelectorAll('.fondo-capa');
-    const nueva = capas[1 - capaFondo], vieja = capas[capaFondo];
-    nueva.innerHTML = FONDOS(S.escena.fondo);
-    if (fundido) { nueva.classList.add('visible'); vieja.classList.remove('visible'); capaFondo = 1 - capaFondo; }
-    else { nueva.classList.add('visible', 'sin-transicion'); vieja.classList.remove('visible'); capaFondo = 1 - capaFondo; requestAnimationFrame(() => nueva.classList.remove('sin-transicion')); }
+  let capaFondo = 0, fondoPedido = 0, fondoActual = null;
+  // El fondo en pixel art se prepara aparte (FONDO_PIXEL); mientras tanto se queda el anterior.
+  function ponerFondo(id, fundido) {
+    const turno = ++fondoPedido;
+    FONDO_PIXEL.pedir(id).then((url) => {
+      if (turno !== fondoPedido) return; // ya se ha pedido otro fondo
+      const capas = document.querySelectorAll('.fondo-capa');
+      const nueva = capas[1 - capaFondo], vieja = capas[capaFondo];
+      nueva.innerHTML = url ? `<img class="fondo-img" src="${url}" alt="">` : FONDOS(id);
+      nueva.classList.toggle('sin-transicion', !fundido);
+      nueva.classList.add('visible'); vieja.classList.remove('visible'); capaFondo = 1 - capaFondo;
+      if (!fundido) requestAnimationFrame(() => requestAnimationFrame(() => nueva.classList.remove('sin-transicion')));
+      fondoActual = id;
+      AMBIENTE.poner(id);
+    });
   }
+  const pintarFondo = (fundido) => { if (S.escena.fondo !== fondoActual || !fundido) ponerFondo(S.escena.fondo, fundido); };
   function pintarActores() {
     const cont = $('#actores');
     const actuales = S.escena.actores;
-    cont.querySelectorAll('.actor').forEach((img) => {
-      if (!(img.dataset.id in actuales)) { img.classList.add('saliendo'); setTimeout(() => img.remove(), 400); img.dataset.id = '__fuera'; }
+    cont.querySelectorAll('.actor').forEach((a) => {
+      if (!(a.dataset.id in actuales)) { a.classList.add('saliendo'); setTimeout(() => a.remove(), 450); a.dataset.id = '__fuera'; }
     });
     for (const [pid, pos] of Object.entries(actuales)) {
       const P = PERSONAJES[pid]; if (!P || !P.sprite) continue;
-      let img = cont.querySelector(`.actor[data-id="${pid}"]`);
-      if (!img) {
-        img = el('img', 'actor entrando'); img.dataset.id = pid; img.alt = P.nombre;
-        img.src = `assets/personajes/${P.sprite}.png`;
-        cont.appendChild(img);
-        requestAnimationFrame(() => requestAnimationFrame(() => img.classList.remove('entrando')));
+      let a = cont.querySelector(`.actor[data-id="${pid}"]`);
+      if (!a) {
+        // Cada actor: su sombra en el suelo y el dibujo (que respira un poco)
+        a = el('div', 'actor entrando', `<div class="actor-sombra"></div><img class="actor-img" src="assets/personajes/${P.sprite}.png" alt="${P.nombre}">`);
+        a.dataset.id = pid;
+        a.style.setProperty('--retraso', (-Math.random() * 4).toFixed(2) + 's');
+        a.classList.add(pos === 'der' ? 'desde-der' : pos === 'izq' ? 'desde-izq' : 'desde-abajo');
+        cont.appendChild(a);
+        requestAnimationFrame(() => requestAnimationFrame(() => a.classList.remove('entrando')));
       }
       const girar = (pos === 'der' && P.mira === 'der') || (pos === 'izq' && P.mira === 'izq');
-      img.style.left = POS[pos] + '%';
-      img.style.height = (P.alto || 66) + '%';
-      img.style.setProperty('--giro', girar ? -1 : 1);
+      a.style.left = POS[pos] + '%';
+      a.style.setProperty('--alto', P.alto || 66);
+      a.style.setProperty('--pie', P.pie || 0.933);
+      a.style.setProperty('--giro', girar ? -1 : 1);
     }
   }
   function marcarHablante(pid) {
-    document.querySelectorAll('#actores .actor').forEach((img) => img.classList.toggle('callado', !!pid && img.dataset.id !== pid && pid in S.escena.actores));
+    const enEscena = !!pid && pid in S.escena.actores;
+    document.querySelectorAll('#actores .actor').forEach((a) => {
+      a.classList.toggle('callado', enEscena && a.dataset.id !== pid);
+      a.classList.toggle('hablando', enEscena && a.dataset.id === pid);
+    });
   }
   function pintarObjeto() {
     const o = $('#objeto');
@@ -310,7 +327,7 @@
     bloqueo = true;
     const c = $('#cartel');
     const lugar = cap.lugar ? `<div class="cartel-lugar"><img src="assets/lugares/lugar_${cap.lugar}.png" alt=""> ${LUGARES[cap.lugar]}</div>` : '<div class="cartel-lugar">❦</div>';
-    c.innerHTML = `<div class="cartel-num">${cap.num}</div><div class="cartel-titulo">${cap.titulo}</div><img class="cartel-divisor" src="assets/ui/divisor_noche.png" alt=""><div class="cartel-ref">${cap.ref}</div>${lugar}`;
+    c.innerHTML = `<div class="cartel-marco"><div class="cartel-num">${cap.num}</div><div class="cartel-titulo">${cap.titulo}</div><img class="cartel-divisor" src="assets/ui/divisor_noche.png" alt=""><div class="cartel-ref">${cap.ref}</div>${lugar}</div>`;
     c.classList.add('visible');
     sonar('fin');
     let hecho = false;
@@ -338,7 +355,8 @@
     const fila = el('div', 'voces-fila');
     p.ops.forEach((op, k) => {
       const VZ = VOCES[op.voz];
-      const b = el('button', 'voz' + (tachadas.includes(k) ? ' tachada' : ''));
+      const b = el('button', `voz voz-${op.voz}` + (tachadas.includes(k) ? ' tachada' : ''));
+      b.style.setProperty('--i', k);
       b.innerHTML = `<span class="voz-tecla">${k + 1}</span><span class="voz-retrato"><img src="assets/retratos/${VZ.retrato}.png" alt=""></span><span class="voz-nombre"><img src="assets/ui/${VZ.icono}.png" alt=""> ${VZ.nombre}</span><span class="voz-texto">${op.x}</span>${tachadas.includes(k) ? '<span class="voz-sello">Línea apócrifa ya leída</span>' : ''}`;
       b.onclick = (e) => { e.stopPropagation(); elegir(p, k); };
       fila.appendChild(b);
@@ -406,6 +424,7 @@
     const f = $('#fin');
     f.className = verdadero ? 'visible verdadero' : 'visible';
     f.innerHTML = `
+      <div class="fin-rayos"></div>
       <div class="fin-tipo">${F.tipo}${nuevo ? ' · nuevo' : ''}</div>
       <img class="fin-icono" src="assets/logros/${F.icono}.png" alt="">
       <div class="fin-titulo">${F.titulo}</div>
@@ -465,13 +484,13 @@
 
   // ───────── Ventanas (modales) ─────────
   const hayModal = () => $('#modal').classList.contains('visible');
-  function abrirModal(titulo, contenido, clase = '') {
+  function abrirModal(titulo, contenido, clase = '', icono = '') {
     pararAuto();
     const m = $('#modal');
     m.className = 'visible ' + clase;
     m.innerHTML = '';
     const caja = el('div', 'modal-caja');
-    const cab = el('div', 'modal-cab', `<span>${titulo}</span>`);
+    const cab = el('div', 'modal-cab', `<span>${icono ? `<img src="assets/ui/${icono}.png" alt="">` : ''}${titulo}</span>`);
     const x = el('button', 'modal-cerrar', '<img src="assets/ui/ui_cerrar.png" alt="Cerrar">');
     x.onclick = cerrarModal; cab.appendChild(x);
     caja.appendChild(cab);
@@ -521,7 +540,7 @@
       lista.appendChild(b);
     });
     c.append(lista, def);
-    abrirModal(`Cuaderno del segundo autor · ${total}/${ids.length}`, c, 'pergamino');
+    abrirModal(`Cuaderno del segundo autor · ${total}/${ids.length}`, c, 'pergamino', 'menu_cuaderno');
   }
 
   function verPartidas(modo) {
@@ -536,7 +555,7 @@
       else b.onclick = () => { if (P && !confirm('¿Sobrescribir esta partida?')) return; guardarPartida(h); cerrarModal(); aviso(`<img src="assets/ui/menu_guardar.png" alt=""> Partida guardada en el hueco ${h}`); };
       c.appendChild(b);
     });
-    abrirModal(modo === 'cargar' ? 'Cargar partida' : 'Guardar partida', c, 'oscuro');
+    abrirModal(modo === 'cargar' ? 'Cargar partida' : 'Guardar partida', c, 'oscuro', 'menu_guardar');
   }
 
   function verAjustes() {
@@ -558,7 +577,7 @@
       if (!confirm('Se borrarán partidas, finales, notas y capítulos desbloqueados. ¿Seguro?')) return;
       localStorage.removeItem(CLAVE); location.reload();
     };
-    abrirModal('Ajustes', c, 'oscuro');
+    abrirModal('Ajustes', c, 'oscuro', 'menu_ajustes');
   }
 
   function verFinales() {
@@ -577,7 +596,7 @@
       h.appendChild(el('div', 'galeria-item' + (ok ? '' : ' bloqueado'), `<img src="assets/logros/${ok ? icono : 'bloqueado'}.png" alt=""><b>${ok ? nombre : '???'}</b>`));
     });
     c.appendChild(h);
-    abrirModal(`Finales · ${Object.keys(G.finales).length}/${ORDEN_FINALES.length}`, c, 'oscuro');
+    abrirModal(`Finales · ${Object.keys(G.finales).length}/${ORDEN_FINALES.length}`, c, 'oscuro', 'menu_logros');
   }
 
   function verCapitulos() {
@@ -592,7 +611,7 @@
       b.onclick = () => { cerrarModal(); empezar(i); };
       c.appendChild(b);
     });
-    abrirModal('Capítulos', c, 'oscuro');
+    abrirModal('Capítulos', c, 'oscuro', 'menu_mapa');
   }
 
   // Florilegio: las citas literales de Cervantes que ya se han leído, por capítulo
@@ -616,7 +635,7 @@
       c.appendChild(sec);
     });
     c.prepend(el('p', 'flori-intro', 'Las frases de Cervantes que ya has leído, tal como aparecen en la novela (a veces abreviadas con puntos suspensivos). Se van reuniendo aquí a medida que avanzas.'));
-    abrirModal(`Florilegio de Cervantes · ${leidas}/${total}`, c, 'pergamino');
+    abrirModal(`Florilegio de Cervantes · ${leidas}/${total}`, c, 'pergamino', 'fleuron_estrella');
   }
 
   function verSobre() {
@@ -671,7 +690,8 @@
   }
   function montarTitulo() {
     const t = $('#titulo');
-    t.querySelector('.titulo-fondo').innerHTML = FONDOS('titulo');
+    ponerFondo('titulo', true);
+    t.querySelector('.titulo-fondo').innerHTML = '<img class="silueta silueta-q" src="assets/personajes/quijote_rocinante.png" alt=""><img class="silueta silueta-s" src="assets/personajes/sancho_rucio.png" alt="">';
     const menu = t.querySelector('.titulo-menu');
     menu.innerHTML = '';
     const nFin = Object.keys(G.finales).length;
@@ -695,6 +715,10 @@
   // ───────── Entrada: ratón, toque y teclado ─────────
   function montar() {
     ajustarTamano();
+    AMBIENTE.montar($('#ambiente'));
+    // Los demás fondos se preparan en segundo plano, empezando por los del principio
+    const fondos = []; GUION.forEach((cap) => cap.pasos.forEach((p) => { if (p.t === 'fondo' && !fondos.includes(p.id)) fondos.push(p.id); }));
+    FONDO_PIXEL.precargar(fondos);
     $('#escenario').addEventListener('click', (e) => { if (e.target.closest('button, #modal, .barra, #titulo')) return; pulsar(); });
     $('#escenario').addEventListener('contextmenu', (e) => { if (!document.body.classList.contains('jugando')) return; e.preventDefault(); alternarUI(); });
     $('#escenario').addEventListener('wheel', (e) => { if (document.body.classList.contains('jugando') && !hayModal() && e.deltaY < 0) verHistorial(); }, { passive: true });

@@ -27,8 +27,10 @@ O abre `index.html` en el navegador (doble clic). No necesita instalar nada.
 - `css/estilos.css` → aspecto visual.
 - `js/datos.js` → personajes, voces, cuaderno, finales y hitos.
 - `js/guion.js` → **el guion completo** (para corregir o añadir texto, se toca solo este archivo).
-- `js/fondos.js` → fondos dibujados por código.
+- `js/fondos.js` → fondos dibujados por código (SVG que se convierte en pixel art de 400×225 con tramado).
+- `js/ambiente.js` → animación ambiental sobre el fondo (polvo, estrellas, luciérnagas, lluvia, velas, pájaros…).
 - `js/motor.js` → el motor que lo hace funcionar.
 - `herramientas/validar.js` → comprueba el guion: `node herramientas/validar.js` (ramas, notas, personajes, imágenes, finales).
 - `docs/ANALISIS.md` → análisis de la novela y de las mejoras, pensado para la memoria del TFG.
+- `assets/fuentes/` → fuente IM Fell incluida en el proyecto (licencia OFL), sin depender de Google Fonts.
 - `assets/` → sprites copiados de `proyectos/Proyecto DQ/Sprites/` (versiones pequeñas `_1x`). Don Quijote a caballo y Sancho con el rucio salen de los archivos de Piskel.

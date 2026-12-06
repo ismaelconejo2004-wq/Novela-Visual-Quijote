@@ -3,10 +3,11 @@
 
 // sprite: imagen en assets/personajes · retrato: imagen en assets/retratos (sale junto al texto)
 // alto: tamaño en pantalla (% del alto) · mira: hacia dónde mira el dibujo original
+// pie: hasta dónde llega el dibujo por abajo (fracción de su alto; 0.933 si no se dice), para que todos pisen el mismo suelo
 window.PERSONAJES = {
-  quijote:   { nombre: 'Don Quijote', sprite: 'quijote_rocinante', retrato: 'el_caballero', alto: 82, mira: 'der', color: '#e2c27a' },
+  quijote:   { nombre: 'Don Quijote', sprite: 'quijote_rocinante', retrato: 'el_caballero', alto: 82, mira: 'der', color: '#e2c27a', pie: 0.946 },
   alonso:    { nombre: 'Alonso Quijano', sprite: 'alonso_quijano', alto: 66, mira: 'der', color: '#e2c27a' },
-  sancho:    { nombre: 'Sancho Panza', sprite: 'sancho_rucio', retrato: 'sancho', alto: 74, mira: 'izq', color: '#d7a35c' },
+  sancho:    { nombre: 'Sancho Panza', sprite: 'sancho_rucio', retrato: 'sancho', alto: 74, mira: 'izq', color: '#d7a35c', pie: 0.804 },
   gobernador:{ nombre: 'Sancho Panza', sprite: 'sancho_gobernador', retrato: 'sancho', alto: 66, mira: 'der', color: '#d7a35c' },
   cura:      { nombre: 'El cura', sprite: 'cura', alto: 64, mira: 'der' },
   barbero:   { nombre: 'Maese Nicolás, el barbero', sprite: 'barbero_bacia', alto: 64, mira: 'der' },
@@ -32,7 +33,7 @@ window.PERSONAJES = {
   tome:      { nombre: 'Tomé Cecial' },
   diego:     { nombre: 'Don Diego de Miranda' },
   leonero:   { nombre: 'El leonero', sprite: 'leonero', alto: 64, mira: 'der' },
-  leon:      { nombre: 'El león', sprite: 'leon', alto: 60, mira: 'der' },
+  leon:      { nombre: 'El león', sprite: 'leon', alto: 60, mira: 'der', pie: 0.956 },
   duque:     { nombre: 'El duque', sprite: 'duque', alto: 66, mira: 'der' },
   duquesa:   { nombre: 'La duquesa', sprite: 'duquesa', alto: 64, mira: 'der' },
   recio:     { nombre: 'El doctor Pedro Recio' },

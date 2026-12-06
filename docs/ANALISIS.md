@@ -45,7 +45,8 @@ index.html          la página: escenario de 1600×900 escalado con una variable
 css/estilos.css     aspecto: marcos pixelados (border-image), animaciones, ventanas
 js/datos.js         personajes, voces, glosario, finales, hitos, lugares
 js/guion.js         el guion completo, escrito en un pequeño lenguaje propio
-js/fondos.js        30 fondos generados en SVG con funciones (cielos, molinos, casas…)
+js/fondos.js        30 fondos generados en SVG con funciones y pasados a pixel art (400×225)
+js/ambiente.js      partículas animadas a la misma resolución que el fondo
 js/motor.js         el intérprete del guion: estado, texto, encrucijadas, guardado, menús
 herramientas/       validar.js: comprobación automática del guion
 ```
@@ -63,7 +64,7 @@ herramientas/       validar.js: comprobación automática del guion
 3. **Los errores enseñan.** Cada rama apócrifa termina con una frase de la péñola que explica *por qué* esa no es la historia («Un caballero que no se ofende no llega nunca a caballero»). Equivocarse es otra forma de leer.
 4. **Hilos que atraviesan la obra**: Ginés («¿cómo puede estar acabado, si aún no está acabada mi vida?») reaparece en el retablo y en la muerte de don Quijote; la mujer de Sancho con tres nombres anticipa la crítica a Avellaneda; «seguid vuestra historia línea recta» conecta con el Fiel.
 5. **Valor didáctico**: glosario de 58 términos de época que se desbloquean al leer.
-6. **Técnicamente ligera y accesible**: sin instalar nada, funciona sin conexión (salvo la fuente), guarda partidas y tiene las funciones típicas del género (auto, saltar lo leído, historial, ocultar interfaz).
+6. **Técnicamente ligera y accesible**: sin instalar nada, funciona sin conexión, guarda partidas y tiene las funciones típicas del género (auto, saltar lo leído, historial, ocultar interfaz).
 
 ## 5. Problemas encontrados y corregidos
 
@@ -88,6 +89,19 @@ El análisis se hizo leyendo todo el código y el guion, con un validador autom�
 - **Accesibilidad**: los lectores de pantalla reciben cada línea completa (no letra a letra) y la pregunta de cada encrucijada; las ventanas se anuncian como diálogos y reciben el foco; contorno visible al navegar con teclado; etiquetas en los botones que solo tienen icono; si el sistema pide menos movimiento, se quitan temblores y parpadeos.
 - **Validador del guion** (`node herramientas/validar.js`): comprueba que cada encrucijada tiene una sola opción correcta, que todas las ramas existen y terminan en vuelta atrás o en final, que existen todos los personajes, notas, hitos, fondos e imágenes, y que todos los finales se pueden alcanzar. Da también las cifras del §2.
 - Menú principal en dos columnas para que quepan las nuevas opciones.
+- **Renovación visual**:
+  - Los fondos SVG se convierten en pixel art de verdad: se pasan a 400×225 con un tramado ordenado (Bayer 4×4), así que encajan con los sprites. También se ha añadido textura al suelo y a las paredes, y bruma en el horizonte.
+  - Una capa de ambiente animado cambia según el lugar: polvo al sol, estrellas, luciérnagas, lluvia, brillos del mar, niebla, luz temblorosa de velas, tinta mágica y bandadas de pájaros. Se desactiva si el sistema pide menos movimiento.
+  - Los personajes apoyan los pies en una misma línea de suelo, tienen sombra, respiran levemente, entran desde su lado y se oscurecen cuando no hablan.
+  - Interfaz rediseñada:
+    - paneles oscuros con filete dorado y esquinas ornamentadas, y una placa carmesí con el nombre de quien habla;
+    - el Fiel tiene forma de contador de latón;
+    - las voces se distinguen por color (Caballero naranja, Razón azul, Sancho verde);
+    - carteles de capítulo con cinta;
+    - pantalla de final con rayos;
+    - ajustes con deslizadores e interruptores propios;
+    - en el título, las siluetas de los dos protagonistas.
+  - Se aprovechan imágenes que no se usaban: cinta, esquinas, florones, iconos de logros y mapa, y pergamino.
 
 ## 7. Lo que queda por hacer (propuestas)
 
@@ -97,7 +111,7 @@ Ordenadas de más a menos importante para un trabajo académico:
 2. **Evaluación con lectores.** El TFG ganaría mucho con una prueba con usuarios: un cuestionario antes y después (comprensión de episodios, vocabulario del cuaderno, conocimiento de Avellaneda) y una escala de usabilidad como la SUS. El propio juego ya registra en el navegador líneas leídas, finales y notas; se podría añadir una exportación anónima de esos datos.
 3. **Equilibrar las voces.** El Caballero acierta 9 de 15 veces. Hay episodios donde la Razón o Sancho son los que llevan la historia (Sancho como juez en Barataria, el engaño de los duques, la cueva de Montesinos) y que podrían convertirse en encrucijadas.
 4. **Huecos en la Primera parte.** Entre los caps. X y XVI (Marcela y Grisóstomo, los yangüeses) y entre XXIII y LII (Cardenio, Dorotea, el curioso impertinente, el cautivo) solo hay resumen. Son justo las novelas intercaladas, que podrían tratarse como «historias dentro de la historia».
-5. **Fuente tipográfica local.** La fuente se descarga de Google Fonts, que recibe la IP de cada lector; un tribunal alemán (Múnich, 2022) lo consideró contrario al RGPD. Basta con copiar los archivos de la fuente IM Fell (licencia OFL) al proyecto.
+5. ~~**Fuente tipográfica local.**~~ *Hecho:* la fuente IM Fell (licencia OFL) va ahora en `assets/fuentes/`; antes se descargaba de Google Fonts, que recibía la IP de cada lector (un tribunal de Múnich lo consideró contrario al RGPD en 2022).
 6. **Imágenes sin usar**: hay iconos de lugares (Puerto Lápice, Campo de Criptana, Madrid, Sigüenza, Ateca) que no aparecen. Varios capítulos no tienen lugar asignado.
 7. **Créditos y licencia**: indicar autoría de los sprites y del código, la licencia del proyecto y que el texto de Cervantes es de dominio público.
 8. **Música y sonido ambiente**, hoy solo hay efectos sintetizados muy simples.
