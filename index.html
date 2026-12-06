@@ -34,17 +34,17 @@
         <button id="b-cuaderno" title="Cuaderno (C)"><img src="assets/ui/menu_cuaderno.png" alt=""> Cuaderno</button>
         <button id="b-guardar" title="Guardar"><img src="assets/ui/menu_guardar.png" alt=""> Guardar</button>
         <button id="b-cargar" title="Cargar">Cargar</button>
-        <button id="b-ajustes" title="Ajustes (Esc)"><img src="assets/ui/menu_ajustes.png" alt=""></button>
-        <button id="b-ocultar" title="Ocultar el texto (H)">◐</button>
-        <button id="b-titulo" title="Volver al título">✕</button>
+        <button id="b-ajustes" title="Ajustes (Esc)" aria-label="Ajustes"><img src="assets/ui/menu_ajustes.png" alt=""></button>
+        <button id="b-ocultar" title="Ocultar el texto (H)" aria-label="Ocultar el texto">◐</button>
+        <button id="b-titulo" title="Volver al título" aria-label="Volver al título">✕</button>
       </div>
 
       <div id="caja" class="caja interfaz">
         <div id="retrato" hidden></div>
         <div id="nombre" hidden></div>
-        <div id="texto"></div>
+        <div id="texto" aria-hidden="true"></div>
         <div id="cita" hidden></div>
-        <div id="sigue">❧</div>
+        <div id="sigue" aria-hidden="true">❧</div>
       </div>
 
       <div id="avisos"></div>
@@ -66,7 +66,14 @@
       </div>
 
       <div id="modal"></div>
+      <div id="lector" class="solo-lector" aria-live="polite"></div>
     </div>
+  </div>
+
+  <div id="girar" role="note">
+    <div class="girar-icono" aria-hidden="true">⟳</div>
+    <p>Esta novela se lee mejor con el dispositivo en horizontal.</p>
+    <button id="girar-seguir" class="boton">Leer igualmente</button>
   </div>
 
   <script src="js/datos.js"></script>

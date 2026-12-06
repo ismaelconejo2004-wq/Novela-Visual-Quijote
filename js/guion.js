@@ -243,8 +243,8 @@ window.GUION = (() => {
     D('cura', "Parece cosa de misterio ésta; porque, según he oído decir, este libro fue el primero de caballerías que se imprimió en España, y todos los demás han tomado principio y origen déste…", 'I-6'),
     D('cura', "…y así, me parece que, como a dogmatizador de una secta tan mala, le debemos, sin excusa alguna, condenar al fuego.", 'I-6'),
     V("El cura sostiene el Amadís junto a la ventana del corral. ¿Qué responde el barbero?", [
-      X('razon', "«Al fuego con él: si es el padre de todos, que pague por todos».", 'c3_razon', 1.606528),
       C('caballero', "«Perdónelo: es el mejor de todos los de su género, y único en su arte»."),
+      X('razon', "«Al fuego con él: si es el padre de todos, que pague por todos».", 'c3_razon', 1.606528),
       X('sancho', "«¿Quemarlos? Mejor venderlos a peso en la plaza, que el papel vale dinero».", 'c3_sancho', 1.606077),
     ]),
     D('barbero', "No, señor, que también he oído decir que es el mejor de todos los libros que de este género se han compuesto; y así, como a único en su arte, se debe perdonar.", 'I-6'),
@@ -565,8 +565,8 @@ window.GUION = (() => {
     D('diego', "Señor, la valentía que se entra en la jurisdicción de la temeridad más tiene de locura que de fortaleza. Esos leones no vienen contra vuestra merced."),
     V("El leonero tiembla con la llave de la jaula en la mano. Don Diego aconseja prudencia. Don Quijote…", [
       X('razon', "Escucha a don Diego: no hay honra ninguna en dejarse comer por un león del rey.", 'c8_razon', 1.607033),
-      C('caballero', "Manda abrir la jaula. Apéate, embraza el escudo y espera al león a pie firme."),
       X('sancho', "Pica a Rocinante y aléjate con Sancho, que el rucio ya va por delante.", 'c8_sancho', 1.606590),
+      C('caballero', "Manda abrir la jaula. Apéate, embraza el escudo y espera al león a pie firme."),
     ]),
     N("El leonero abrió de par en par la primera jaula. Dentro había un león de grandeza extraordinaria y de espantable y fea catadura."),
     O(null), E('leon', 'centro'),
@@ -628,7 +628,7 @@ window.GUION = (() => {
     FX('destello'),
     N("En menos de dos credos dio con todo el retablo en el suelo. El rey Marsilio quedó malherido, y el emperador Carlomagno, partida la corona y la cabeza."),
     D('quijote', "Ahora acabo de creer lo que otras muchas veces he creído: que estos encantadores que me persiguen no hacen sino ponerme las figuras como ellas son delante de los ojos, y luego me las mudan y truecan en las que ellos quieren.", 'II-26'),
-    N("Y, con todo, pagó una a una las figuras rotas, regateando como un mercader: cuatro reales y medio por Melisendra, cinco y cuarto por Carlomagno… Sancho fue el tasador."),
+    N("Y, con todo, pagó una a una las figuras rotas, tasadas como en un mercado: cuatro reales y medio por el rey Marsilio, dos reales y doce maravedís por la hermosa Melisendra, que había quedado sin narices…"),
     HITO('retablo'),
     S('sancho'), E('gines', 'der'),
     N("Al día siguiente, maese Pedro se fue antes del alba. Y Cide Hamete descubre quién era: Ginés de Pasamonte, el galeote al que don Quijote había dado la libertad, que se tapaba el ojo para que no le reconociesen."),
@@ -827,8 +827,8 @@ window.GUION = (() => {
     FX('tinta'), S('sancho'), E('impostor', 'centro'),
     D('impostor', "Ese caballero es mío. Yo lo inventé. No tiene ningún derecho a negarme."),
     V("Un personaje del Impostor tiene delante al verdadero don Quijote. ¿Qué le pide don Quijote?", [
-      X('caballero', "Rétale a singular batalla: que la espada decida cuál de los dos Quijotes es el verdadero.", 'c12_cab', 1.607266),
       C('razon', "Pídele que lo declare ante el alcalde del lugar, por escrito y ante escribano."),
+      X('caballero', "Rétale a singular batalla: que la espada decida cuál de los dos Quijotes es el verdadero.", 'c12_cab', 1.607266),
       X('sancho', "Invítale a cenar, y que pague él, que para eso es rico y granadino.", 'c12_sancho', 1.606120),
     ]),
     N("Don Quijote rogó a don Álvaro que declarase ante el alcalde del lugar que no le había visto en todos los días de su vida hasta entonces. Don Álvaro, de muy buena gana, lo hizo."),
